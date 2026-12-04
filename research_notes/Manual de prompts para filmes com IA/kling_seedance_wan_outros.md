@@ -1,279 +1,558 @@
 # Prompting de modelos de vídeo IA (Kling, Seedance, Hailuo/MiniMax, Wan, Luma Ray, Pika, Higgsfield, Grok Imagine, LTX) — estado em dezembro de 2026
 
-> NOTA METODOLÓGICA (ler primeiro). Nesta sessão o acesso direto às páginas (WebFetch) estava bloqueado para todos os domínios tentados (kling.ai, docs.byteplus.com, www.alibabacloud.com, fal.ai, blog.fal.ai, lumaai-help.freshdesk.com). Tudo abaixo vem de resultados de busca web (resumos + trechos citados das páginas). Consequências:
-> 1. Os trechos entre aspas são exatamente o que a busca devolveu como citação da página; são fragmentos, não prompts completos. Não foi possível copiar prompts longos na íntegra. Onde existe um prompt completo, registro a URL onde ele está.
-> 2. Nenhuma página oficial foi lida integralmente. Afirmações "oficiais" são o que a busca reportou sobre a página oficial; devem ser conferidas na URL antes de publicação.
-> 3. Muitas fontes de 2026 são blogs de agregadores/afiliados (SEO). Estão marcadas como "terceiros/comunidade".
-> 4. Modelos "padrão ouro" de fora do escopo (Veo 3.1, Sora 2, Runway) aparecem só em comparações.
+> NOTA METODOLÓGICA (2ª passada, 4/dez/2026). Nesta passada as páginas foram baixadas e lidas diretamente. Cada item traz uma etiqueta:
+> - **[LIDO-OFICIAL]** = li o texto na página do próprio fornecedor (kling.ai, docs.byteplus.com, alibabacloud.com, platform.minimax.io, docs.agents.lumalabs.ai, create.pika.art, API do huggingface.co).
+> - **[LIDO-TERCEIRO]** = li o texto na página de um terceiro (fal.ai, lumalabs.ai learning center sobre modelos de outros, higgsfield.ai, minionarts, morphic).
+> - **[BUSCA]** = só resumo de busca da 1ª passada; página não lida; tratar como não verificado.
+>
+> Limites que continuam: (1) Reddit recusa acesso automatizado (403) e não foi consultado; (2) a busca web desta sessão esgotou e os substitutos (Bing/DuckDuckGo por URL) devolveram lixo ou captcha para consultas específicas, então **não encontrei nenhum teste publicado de diálogo em português brasileiro** nem bibliotecas de prompts originais em chinês; (3) as páginas de notas de lançamento e preços do kling.ai e o guia Ray3 da Luma (help center, 404) não renderizaram texto; (4) vários prompts de exemplo da fal para o H3 são, segundo a própria página, "excerpts rather than the full text".
+>
+> Os prompts da seção 6 foram copiados do texto baixado; aspas e pontuação são as da fonte.
 
-Versões mais recentes identificadas (dez/2026), com grau de confiança:
-- Kling: VIDEO 3.0 / 3.0 Omni ("O3") bem documentados; Kling 4.0 anunciado fim de set/2026, disponibilidade geral reportada em out/2026 (datas divergem) — confiança média.
-- Seedance: 2.0 (guia oficial BytePlus existe); Seedance 2.5 lançado ~31/jul–7/ago/2026 — confiança média-alta (vários terceiros + navegação do BytePlus lista tutorial 2.5).
-- Hailuo/MiniMax: MiniMax-H3 (= Hailuo 3.0), jul/2026; Hailuo 2.3/02 viraram "legacy" — confiança média (terceiros).
-- Wan: guia oficial do Model Studio cobre Wan 3.0, 2.7, 2.6, 2.5; Wan 3.0 lançado 24/ago/2026 como modelo hospedado (aparentemente sem pesos abertos); open-source local continua sendo Wan 2.2 — confiança média.
-- Luma: Ray 3.2 (e Ray3.14 antes) — confiança média-alta (learning center oficial da Luma).
-- Pika 2.5 (Pikaframes); Higgsfield Cinema Studio (versões 2.5/3.0/3.5/4.0 conflitantes); Grok Imagine (1.5 citado); LTX-2.5.
+Versões confirmadas nesta passada:
+- **Kling**: VIDEO 3.0 e VIDEO 3.0 Omni são as versões documentadas nos guias oficiais lidos (jun–ago/2026). **Kling 4.0** existe e está em uso: a fal publicou em 30/set/2026 um resumo pré-lançamento baseado nas notas da Kling, e a Luma publicou em 19/out/2026 um guia com gerações feitas em "Kling 4.0 Omni". A página oficial de lançamento do 4.0 não foi lida.
+- **Seedance**: 2.0 e **2.5** têm guias oficiais BytePlus, ambos lidos.
+- **MiniMax**: a doc oficial lista só **MiniMax-H3** (com variantes Highspeed, Lite, Max etc.).
+- **Wan**: guia oficial (atualizado 11/out/2026) cobre Wan 3.0/2.7/2.6/2.5; **Wan 3.0 não tem pesos abertos** (verificado na API do Hugging Face hoje). A Alibaba também vende e recomenda **HappyHorse 1.1** no mesmo Model Studio.
+- **Luma**: API oficial documenta **ray-3.2**. **Pika 2.5** é silencioso (sem áudio). **Grok Imagine Video 1.5** na fal.
 
 ---
 
 ## 1. Que fórmula de prompt cada fornecedor recomenda oficialmente?
 
 ### Takeaway
-Todas as fórmulas convergem para: Sujeito + Ação/Movimento + Cena + Câmera + Luz/Estilo + (Som/Diálogo), com um bloco extra de "referências" (@tags) nos modelos omni e um bloco de "planos numerados com tempo" para multi-shot. A fórmula mais explicitamente documentada por fonte oficial é a da Alibaba (Wan); Kling e Seedance têm guias oficiais, mas só pude confirmar seus termos via citações de terceiros.
+As fórmulas oficiais lidas convergem em: sujeito + ação + cena + câmera + luz/clima (+ som), com um bloco de "mapeamento de referências" nos modelos omni e planos numerados para multi-shot. Seedance e Wan dão as fórmulas mais explícitas; a Kling diz textualmente que não há "fórmula secreta", só direção de cena clara.
 
 ### Cited Findings
 
 **Kling (Kuaishou)**
-- Fórmula oficial segundo terceiros que citam o guia da Kling: "Subject + Subject Movement + Scene + (Camera Language + Lighting + Atmosphere)" — [Atlas Cloud, Kling AI Video Prompt Guide 2026](https://www.atlascloud.ai/blog/guides/kling-ai-video-prompt-guide); outra fonte descreve como Subject, Movement, Scene, Camera Language, Lighting — [Screenweaver](https://www.screenweaver.ai/blog/prompting-kling-guide). Guia oficial: [kling.ai/blog/kling-ai-prompt-guide](https://kling.ai/blog/kling-ai-prompt-guide) (não lido diretamente).
-- Guia oficial Kling (via busca): Kling VIDEO 3.0 "gives creators a broader video workflow with Native Audio, Multi-Shot creation, flexible duration, stronger prompt adherence, and reference-based consistency." — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide)
-- Multi-shot (oficial, via busca): "For prompt-led Multi-Shot, describe the scene, dialogue, camera coverage, and visual rhythm." / "For Custom Multi-Shot, specify shot duration, shot size, perspective, narrative content, and camera movement." — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide)
-- Diálogo (oficial, via busca): "Write the speaker, line, tone, and scene sound clearly." — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide)
-- Citação atribuída à Kling: "Camera movement and subject movement need to work together."; recomendação de um movimento de câmera principal por plano — [Screenweaver](https://www.screenweaver.ai/blog/prompting-kling-guide)
-- Estrutura em 5 camadas (terceiros): Scene → Characters → Action → Camera → Audio & Style — [ImagineArt Kling 3.0 guide](https://www.imagine.art/blogs/kling-3-0-prompt-guide)
-- fal (terceiros, parceiro de API): com áudio nativo ligado, indicar explicitamente quem fala e quando, sobretudo em cenas com vários personagens; rotular claramente os planos e descrever enquadramento, sujeito e movimento de cada um — [fal Kling 3.0 Prompting Guide](https://blog.fal.ai/kling-3-0-prompting-guide)
+- [LIDO-OFICIAL] Guia de 7/ago/2026: "Strong cinematic prompts are built from clear scene direction rather than secret formulas. A useful prompt usually defines the subject, action, setting, camera language, lighting, and atmosphere in plain, readable language." Tabela de elementos: Subject, Action, Scene, Camera, Lighting and Mood — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide). (A fórmula "Subject + Subject Movement + Scene + (Camera Language + Lighting + Atmosphere)" citada por terceiros na 1ª passada NÃO aparece com essas palavras na página atual.)
+- [LIDO-OFICIAL] Multi-shot: "In prompt-led Multi-Shot creation, describe the scene, dialogue, camera coverage, and visual rhythm clearly." / "Custom Multi-Shot gives creators shot-level control over duration, shot size, perspective, narrative content, and camera movement." / "A strong Multi-Shot prompt should define the setting first, then organize the scene by shot order so each beat has a clear purpose." — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide)
+- [LIDO-OFICIAL] Diálogo: "Use clear speaker labels in dialogue prompts"; "Keep the speaker's name, line, and delivery close together in the prompt." Tabela Omni: "Write the speaker, line, tone, and scene sound clearly." / "Name the language and delivery for each speaker." / "Keep the speaking face visible and the line clear." — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide); [kling.ai Omni reference workflows (29/jun/2026)](https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element)
+- [LIDO-OFICIAL] Roteiros longos: estrutura F.O.R.M.S (Focus, Outcome, Realism, Motion, Setting); começar pelo ambiente, depois sujeitos e ações em ordem cronológica; reutilizar o mesmo descritor do personagem ("the woman in a blue striped shirt") em todo o prompt — [kling.ai 10s script guide (30/jun/2026)](https://kling.ai/blog/kling-ai-long-video-prompts-10s-script-guide)
+- [LIDO-OFICIAL] Referências Omni: "The prompt should describe how each selected asset appears and what role it plays in the scene."; exemplo oficial usa tags `@kling lipstick` e `@logo` — [kling.ai Omni](https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element)
+- [LIDO-TERCEIRO] fal (5/fev/2026, parceira de API): "Think in Shots, Not Clips"; "Anchor Your Subjects Early for Consistency"; "Describe Motion Explicitly"; "Use Native Audio Intentionally"; image-to-video: "Lock First, Then Move". Quatro princípios de diálogo: P1 nomes únicos e consistentes sem pronomes; P2 ancorar a fala numa ação (ação primeiro, fala depois); P3 rótulo de tom/emoção por personagem; P4 conectivos temporais ("Immediately, …") — [fal Kling 3.0 Prompting Guide](https://blog.fal.ai/kling-3-0-prompting-guide/)
+- [LIDO-TERCEIRO] Kling 4.0 (Luma, 19/out/2026): "SUBJECT → ENVIRONMENT → ACTION → CAMERA → VISUAL DETAILS → AUDIO"; avançado: "ASSET ROLES → SETTINGS → TIMELINE → CAMERA → AUDIO → CONTINUITY". Cinco regras: "Give every reference a job. Describe evidence, not adjectives. Describe what SHOULD happen. Scope your references. Start short. Earn complexity." — [Luma Kling 4.0 Prompting Guide](https://lumalabs.ai/learning-center/articles/kling-4-complete-guide)
 
 **Seedance (ByteDance)**
-- Guia oficial existe: "Dreamina Seedance 2.0 series prompt guide" no BytePlus ModelArk — [docs.byteplus.com](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md) (corpo não recuperado); navegação lista também tutorial do Seedance 2.5. Guia antigo do Seedance 1.0 Pro (possivelmente desatualizado) — [BytePlus 1631633](https://docs.byteplus.com/docs/ModelArk/1631633).
-- Fórmula 2.0 (terceiros): subject, motion, environment, camera, aesthetics, audio — tudo depois de "motion" é opcional — [heyuan110](https://www.heyuan110.com/posts/ai/2026-07-11-seedance-2-prompt-guide/); variante: subject, action, environment, shot direction, visual style, sound, reference instructions — [seedance3.tools](https://seedance3.tools/blog/seedance-2-0-prompt-guide)
-- Fórmula 2.5 (terceiros, dizendo reproduzir a oficial): subject and action, setting, visual style, camera work, sound — [tryonr](https://tryonr.com/blog/seedance-2-5-prompt-guide); o guia aceita timestamps ou rótulos "Shot N" — [suno.bi](https://suno.bi/en/blog/seedance-2-5-prompt-guide)
-- Runway (terceiros): multi-shot funciona melhor escrito como Shot 1, Shot 2, Shot 3 na ordem dos eventos, com a ação principal primeiro — [Runway Seedance 2.0 prompt guide](https://runway.com/resources/seedance-2-0-prompt-guide)
+- [LIDO-OFICIAL] Seedance 2.0, fórmula avançada: "precise subject + action details + scene/environment + lighting & color tone + camera movement + visual style + image quality + constraints". Padrões básicos por tarefa: referência ("Reference … in … to generate…"), edição, extensão — [BytePlus Seedance 2.0 prompt guide](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] 2.0, ordem dentro de cada plano: (1) movimento de câmera ou transição, (2) ações e expressões, (3) posição/espaço, (4) áudio. Ações: partes do corpo + amplitude/velocidade/força; "Prioritize slow, gentle, continuous small movements"; emoção exteriorizada em detalhes físicos (tabela Sadness/Joy/Anger…) em vez de "very sad" — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] 2.0, símbolos: Música `()`, Efeito sonoro `<>`, **Diálogo `{}`**, Legendas `[]`. "If the dialogue is in a less common language (neither Chinese nor English), the language must be marked, such as: says in Japanese {こんにちは}." — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.5, estrutura: mapeamento de assets → "One-Sentence Summary: Subject + Location + Event + Genre/Style + Camera movement..." → descrição detalhada por timestamps ou "Shot N" → notas adicionais de consistência. "Use positive descriptions whenever possible. Negative constraints are supported for subtitles and audio control" — [BytePlus Seedance 2.5 prompt guide](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- [LIDO-TERCEIRO] fal (18/jun/2026): Subject + Motion obrigatórios; Environment, Look, Camera, Audio opcionais; "Put spoken lines in double quotes for lip-synced dialogue. Stack shots with 'cut to' cues."; escrever "no music" porque "an open prompt tends to come back scored like a car advert" — [fal Seedance 2.0 guide](https://fal.ai/learn/tools/seedance-2-0-prompting-guide)
 
-**Wan (Alibaba) — fonte oficial Model Studio**
-- Fórmula com som (lista Wan 3.0, 2.7, 2.6, 2.5): "Prompt = Entity + Scene + Motion + Sound description (voice/sound effect/background music)"; voz = falas + emoção + tom + velocidade + timbre + sotaque — [Alibaba Cloud Model Studio prompt guide](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
-- Fórmula multi-shot (Wan 3.0, 2.7, 2.6): "Prompt = Overall description + Shot number + Timestamp + Shot content"; "Generate coherent multi-shot narratives with control over structure, camera position, and duration." — [Model Studio prompt guide](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
-- Para plano único contínuo, incluir "Generate single shot." no prompt; Wan 2.7 não aceita mais o parâmetro shot_type — [help.aliyun.com prompt guide](https://help.aliyun.com/en/model-studio/text-to-video-prompt)
-- Wan 2.7 referência-para-vídeo: padrão Subject + Scene + Motion + Dialogue + BGM; escrever "No dialogue" suprime falas; se não houver roteiro de fala, o modelo inventa diálogo — [resumo japonês da doc Wan 3.0 (secundário)](https://note.com/old_pgmrs_will/n/nc1bb0ed40979?hl=en)
-- Blog oficial: [Model Studio: WAN 2.6 & WAN 2.5 Video Generation Prompt Guide](https://www.alibabacloud.com/blog/602776)
+**Wan (Alibaba) — guia oficial, atualizado 11/out/2026**
+- [LIDO-OFICIAL] Básica: "Prompt = Entity + Scene + Motion". Avançada: "Prompt = Entity (description) + Scene (description) + Motion (description) + Aesthetic control + Stylization". Image-to-video: "Prompt = Motion + Camera movement" ("The image defines the entity, scene, and style.") — [Model Studio prompt guide](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-OFICIAL] Som (Wan 3.0/2.7/2.6/2.5): "Prompt = Entity + Scene + Motion + Sound description (voice/sound effect/background music)"; "Voice = Character's lines + Emotion + Tone + Speed + Timbre + Accent"; "Sound effect = Source material + Action + Ambient sound"; "Background music = Background music/score + Style" — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-OFICIAL] Multi-shot (Wan 3.0/2.7/2.6): "Prompt = Overall description + Shot number + Timestamp + Shot content". Plano único: "write 'Generate single shot.'" (Wan 2.7 não aceita mais shot_type) — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-OFICIAL] Referência-para-vídeo Wan 3.0/2.7: "Prompt = Reference identifier + Action + Scene + Lines (optional) + Background music (optional)", com 'Image n'/'Video n' pela ordem de upload (em inglês com maiúscula e espaço: "Image 1"). Wan 2.6: "Prompt = Character + Action + Lines + Scene" com 'character1', até três personagens — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-OFICIAL] Intenção emocional da câmera: "a push-in creates intimacy or tension, a pull-out reveals scale or isolation, a tracking shot places the viewer alongside the subject, an orbit emphasizes the subject's importance, and a fixed camera signals stillness and focus." — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
 
-**Hailuo / MiniMax**
-- H3 (terceiros citando o guia da MiniMax): pensar movimento de câmera em termos de movimento, amplitude e velocidade, em linguagem natural — [Luma learning center, MiniMax H3 Prompt Guide](https://lumalabs.ai/learning-center/articles/minimax-h3-prompt-guide)
-- Ordens sugeridas (terceiros): References → Retention → Scene → Timeline → Camera → Audio → Constraints — [mixio.studio](https://mixio.studio/hailuo-h3-prompt-guide); ou Subject → Scene → Action → Camera → Visual Style → Audio, limitando ações principais por prompt — [hailuo3.me](https://hailuo3.me/blog/minimax-h3-prompt-guide)
-- Modelos Director antigos (legacy, possivelmente desatualizado): comandos entre colchetes "[Push in]", "[Pan left]", "[Tilt up]", "[Tracking shot]", "[Static shot]"; 15 comandos documentados — [minimax-ai.chat (não oficial)](https://minimax-ai.chat/models/minimax-hailuo-director-models/); [fal video-01-director](https://fal.ai/models/fal-ai/minimax/video-01-director/llms.txt)
+**Hailuo / MiniMax H3**
+- [LIDO-OFICIAL] A doc descreve H3 como "an open, general-purpose multimodal video model" com Text-to-Video, Image-to-Video (primeiro e/ou último frame) e Reference Generation; oferece a tarefa "H3-Context-IR" que produz um prompt enriquecido antes da geração. Não há guia de fórmula de prompt nessa página — [MiniMax video generation guide](https://platform.minimax.io/docs/guides/video-generation)
+- [LIDO-TERCEIRO] fal (31/jul/2026), oito técnicas: 1 dar função a cada referência; 2 lista de planos com tempo ("[0 to 2 seconds] … [2 to 4 seconds] …"); 3 dirigir o áudio; 4 dizer o que não quer ("Negative direction is unusually effective here"); 5 listar os traços a preservar; 6 em edições, nomear mudança e restrição juntas; 7 linguagem de câmera/filme; 8 descrever transições como eventos físicos — [fal MiniMax H3 guide](https://fal.ai/learn/devs/minimax-hailuo-3-prompting-guide-44-video-examples-fal)
+- [LIDO-TERCEIRO] Luma: "H3 understands common camera language including push, pull, pan, truck, tilt, tracking, arc, static shots, camera shake, POV, and roll."; I2V: "Opening image → first movement → continued action → final reaction." — [Luma MiniMax H3 Complete Guide](https://lumalabs.ai/learning-center/articles/minimax-h3-complete-guide)
+- [BUSCA] Comandos em colchetes dos modelos Director antigos ("[Push in]", "[Pan left]"…) — legado, não verificado — [minimax-ai.chat](https://minimax-ai.chat/models/minimax-hailuo-director-models/)
 
-**Luma Ray**
-- Oficial (help center): Ray3 "interprets every word in your prompt", linguagem vaga ou contraditória gera resultados inesperados — [Luma help: How do I use Ray3 prompting effectively](https://lumaai-help.freshdesk.com/support/solutions/articles/151000223059-how-do-i-use-ray3-prompting-effectively-)
-- Oficial (learning hub, Ray3.14): prompts de ~100 palavras, focados em ação, no presente; template sujeito, movimento, cenário, câmera, luz; nomear um movimento específico (dolly, descida aérea) — [Luma learning hub](https://lumalabs.ai/learning-hub/luma-video-models-guide-ray3.14-veo-sora-kling-compared)
-- Oficial (field guide): palavras como "vibrant" ou "hyper-realistic" podem degradar a qualidade — [Luma Video Models Field Guide](https://lumalabs.ai/learning-center/articles/luma-video-models-field-guide)
-- Ray 3.2 (oficial): só prompt = restyle guiado por prompt; só keyframes = transformação guiada por referência; combinar os dois dá o maior controle — [Ray3.2 Introduction & Core Concepts](https://lumalabs.ai/learning-center/articles/ray-3-2-introduction-and-core-concepts)
-- Terceiros: escrever câmera primeiro e incluir deixa HDR ("HDR", "ACES EXR") — [fuser.studio](https://fuser.studio/articles/luma-ray-3-2-guide); para edição de vídeo, descrever o ESTADO FINAL, não comandos; com referência de personagem, NÃO redescrever a aparência — [opten.space](https://opten.space/en/models/luma-ray-3)
+**Luma Ray 3.2**
+- [LIDO-OFICIAL] A API documenta parâmetros, não fórmula; exemplo de prompt i2v: "The character turns to face the camera and smiles" — [Luma Agents API, video generation](https://docs.agents.lumalabs.ai/guides/videos/generation)
+- [BUSCA] Ray3 "interprets every word in your prompt"; ~100 palavras, presente, um movimento nomeado; evitar "vibrant"/"hyper-realistic" — páginas da Luma que deram 404 nesta passada ([help center](https://lumaai-help.freshdesk.com/support/solutions/articles/151000223059-how-do-i-use-ray3-prompting-effectively-), [field guide](https://lumalabs.ai/learning-center/articles/luma-video-models-field-guide)); não verificado.
 
-**Pika**
-- Oficial: com imagem anexada o prompt é opcional — a imagem carrega sujeito e composição; o prompt só precisa dizer o que se move. Pikaframes: 2 a 5 imagens, uma transição por par consecutivo, 1–5 s cada (10 s com exatamente dois frames); um único prompt guia todas as transições — [create.pika.art Pika 2.5](https://create.pika.art/apps/pika-2-5)
-- Não há guia de prompt na documentação de desenvolvedor da Pika; guias são da comunidade — [prompt-architects](https://prompt-architects.com/blog/255-pika-prompt-templates)
+**Pika 2.5**
+- [LIDO-OFICIAL] "Attach a still and the subject, the framing and the grade come with it — the prompt only has to say what moves."; só texto: "A prompt on its own is the whole brief: subject, camera move, lens language, grade." — [create.pika.art Pika 2.5](https://create.pika.art/apps/pika-2-5)
 
 **Higgsfield**
-- Regra recorrente (terceiros): escolher o preset de câmera na interface e deixar o prompt para sujeito, luz e clima — "The preset defines the camera path, so write about the subject, light and mood instead." — [hooked.so Higgsfield](https://www.hooked.so/prompts/higgsfield)
-- Multi-shot (terceiros): numerar os planos, marcar referências com @image / @video e incluir detalhes de continuidade (roupa, expressão, suor) — [memons.ai cheat sheet](https://memons.ai/higgsfield-prompt-cheat-sheet)
-- Higgsfield publica guia próprio para Seedance: [Seedance 2.0 — Complete Prompting Guide](https://higgsfield.ai/blog/seedance-prompting-guide)
+- [LIDO-TERCEIRO/fornecedor] O guia Higgsfield para Seedance abre os prompts multi-shot com uma linha de estilo, depois um parágrafo-resumo, depois "Shot 1: … Shot 6: …" e fecha com "Total: 15s / 6 shots / 16:9"; dicas: "add "no 3D, no cartoon, no VFX"" contra pele plástica; "Be explicit about what the camera is NOT doing. "No cuts, no zoom, natural head movement"" — [Higgsfield Seedance prompting guide](https://higgsfield.ai/blog/seedance-prompting-guide)
+- [BUSCA] Presets de câmera na UI e Soul ID (5–10 fotos) — não verificado nesta passada — [hooked.so](https://www.hooked.so/prompts/higgsfield)
 
-**Grok Imagine (xAI) e LTX-2.5**
-- Grok Imagine (terceiros): ordem scene, camera, style, motion, audio; diálogo entre aspas duplas; planos com vários tempos como segmentos "(0-4s)"; se o áudio não é especificado pode vir música indesejada — [fal How to use Grok Imagine](https://fal.ai/learn/tools/how-to-use-grok-imagine); [omniart.studio](https://omniart.studio/blog/models-insights/grok-imagine-native-audio)
-- LTX-2.5 (terceiros): descrever ambiência, foley, música e fala; diálogo entre aspas com o idioma nomeado; cortes multi-shot escritos em prosa (não há parâmetro); ~2,5 palavras faladas por segundo — [deapi.ai LTX-2.5 guide](https://deapi.ai/blog/ltx-2-5-prompting-guide-multi-shot-scenes-native-audio-and-prompts-that-actually-cut)
+**Grok Imagine**
+- [LIDO-TERCEIRO] "Any shot with more than one beat, or a line of spoken dialogue, works best written as time-coded segments like (0-4s) and (4-8s)"; "Dialogue works through double quotes." — [fal How to use Grok Imagine](https://fal.ai/learn/tools/how-to-use-grok-imagine)
 
 ### Inferences
-- Um "prompt universal" para drama pode seguir: [referências e papéis] + [descrição geral/continuidade] + [planos numerados com tempo: enquadramento, câmera, ação] + [fala: quem, linha entre aspas, tom, idioma] + [som ambiente/música ou "no music"] + [restrições]. Ajustar por modelo: Kling/Seedance/Wan aceitam rótulos de plano; LTX prefere prosa; Higgsfield tira a câmera do prompt e põe em preset.
-- Em image-to-video, todos os fornecedores convergem: descrever só o movimento, não redescrever a imagem (Pika oficial; Luma e Wan via comunidade).
+- Gramática comum para drama: [mapeamento de referências com função] → [resumo de uma frase + estilo] → [planos numerados: enquadramento, câmera, ação, fala] → [áudio: ambiente/SFX/música ou "No background music"] → [continuidade + restrições]. É a estrutura dos exemplos oficiais de Seedance 2.5 e do template "Director Prompt" da Luma para Kling 4.0.
+- "Ação antes da fala" (ancoragem visual) aparece igual na fal/Kling e no guia oficial da Alibaba; vale como regra transversal.
 
 ### Gaps
-- Texto integral das fórmulas oficiais Kling e Seedance (BytePlus/Volcengine/Jimeng) não pôde ser lido; conferir nas URLs oficiais.
-- Não encontrei guia oficial de prompt da MiniMax para H3 nem da Higgsfield/Pika.
-- Midjourney Video (V2) e "HappyHorse": nenhuma fonte útil encontrada, apenas menção de HappyHorse em lista de modelos com fala — [Pinggy](https://pinggy.io/blog/best_video_generation_ai_models/).
+- Guia de prompt oficial da MiniMax para H3 e guia Ray3 da Luma não lidos (não localizados / 404).
+- Página oficial de lançamento do Kling 4.0 e o "guia oficial" que a Luma cita não foram lidos.
+- LTX-2.5, Midjourney Video e presets do Higgsfield: só [BUSCA] ou nada.
 
 ---
 
 ## 2. Quais modelos geram áudio/diálogo nativo, como se escreve o diálogo, e funciona em português?
 
 ### Takeaway
-No fim de 2026 quase todos os modelos de ponta geram fala sincronizada; a sintaxe dominante é: nomear o falante + linha entre aspas duplas + tom/emoção + idioma. Suporte a português: há alegações (terceiros) para Seedance; Kling 3.0 lista oficialmente só chinês, inglês, japonês, coreano e espanhol; não achei nenhum teste prático publicado de português brasileiro em nenhum modelo.
+Áudio e fala nativos: Kling 3.0/3.0 Omni/4.0, Seedance 2.0/2.5, Wan 2.5+, MiniMax H3, Grok Imagine; **Pika 2.5 e (pelo que a API mostra) Ray 3.2 não geram fala**. Português: o Kling 3.0 lista só cinco idiomas (sem português); o **Kling 4.0 lista português** segundo a tabela de specs reproduzida pela fal; o Seedance 2.5 declara "more than 10 languages" sem lista no guia. Nenhum teste publicado de PT-BR foi encontrado.
 
 ### Cited Findings
-- Lista de modelos com fala nativa (guia atualizado out/2026): Wan 3.0, Seedance, Kling 3.0, HappyHorse, MiniMax H3, Omni Flash, Veo 3.1 e LTX-2.5 — [Pinggy](https://pinggy.io/blog/best_video_generation_ai_models/)
-- Kling 3.0 idiomas (oficial via busca): "The 3.0 series supports Chinese, English, Japanese, Korean, and Spanish, along with dialects and accents." — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide). Português NÃO está na lista.
-- Kling sintaxe de fala (terceiros): tags de falante com descritor de voz, p.ex. "[Character B: Little Daughter, crying voice]" e "[Character A: Investigator, shaky whisper]" — [Atlabs](https://www.atlabs.ai/blog/kling-3-0-prompting-guide-master-ai-video-generation); manter fala abaixo de 12 palavras por plano de 5 s — [videoai.me](https://videoai.me/blog/kling-3-0-prompt-guide); controlar qual personagem diz qual linha pareando personagem e fala — [Morphic](https://morphic.com/resources/how-to/kling-3.0-guide)
-- Kling 4.0: áudio estéreo de dois canais gerado com o vídeo; idiomas não informados nas fontes — [fal What is Kling 4.0](https://fal.ai/learn/tools/what-is-kling-4-0); [Morphic Kling 4](https://morphic.com/resources/models/kling-4)
-- Erro comum Kling Omni: pedir diálogo com o modo de saída sem áudio — [kling-4.ai (não oficial)](https://kling-4.ai/blog/kling-3-omni-prompt-guide)
-- Seedance sintaxe: linhas faladas entre aspas duplas geram lip-sync; identificar o falante — [tryseedance.ai](https://tryseedance.ai/blog/the-seedance-2-0-prompt-guide); [fal Seedance 2.0 guide](https://fal.ai/learn/tools/seedance-2-0-prompting-guide). Fonte divergente: diálogo em chaves { } e efeitos sonoros em < >, atribuído à sintaxe documentada da ByteDance — [hooked.so](https://www.hooked.so/prompts/seedance) (não confirmado na doc oficial).
-- Seedance 2.5 idiomas (terceiros): mais de dez idiomas, incluindo chinês, inglês, espanhol, japonês, coreano e árabe; nomear o idioma antes de diálogo não inglês — [tryonr](https://tryonr.com/blog/seedance-2-5-prompt-guide)
-- Seedance e português (terceiros, sem teste publicado): lip-sync em nível de fonema em "8+ languages" incluindo português; outra fonte chama o Seedance 1.5 Pro de único modelo confiável para português, coreano ou árabe — [similarlabs](https://similarlabs.com/blog/kling-vs-seedance-vs-veo-3-vs-higgsfield); [freyavideo](https://freyavideo.com/blog/ai-video-native-audio-guide) (atribuição entre as duas incerta; fontes de baixa autoridade). Contraponto: um guia de prompts manda escrever todo diálogo em inglês natural — [metricsmule](https://metricsmule.com/prompts/seedance-2-0-prompts/)
-- Wan: voz = falas + emoção + tom + velocidade + timbre + sotaque (oficial) — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt); "No dialogue" suprime fala — [note.com (secundário)](https://note.com/old_pgmrs_will/n/nc1bb0ed40979?hl=en); wan2.6-i2v aceita imagem de primeiro frame + áudio — [Model Studio video generation](https://www.alibabacloud.com/help/en/model-studio/video-generation)
-- MiniMax H3: vídeo 2K com áudio estéreo sincronizado nativo numa passada; usar IDs de falante estáveis e manter as falas num bloco de diálogo; referência de áudio pode definir a voz do personagem; um exemplo usa tag de idioma como "[English]" — [Kapwing H3 guide](https://www.kapwing.com/resources/how-to-prompt-minimax-h3-hailuo-3-0-a-guide-for-ai-video-creators/); [mixio.studio](https://mixio.studio/hailuo-h3-prompt-guide); [hailuo3.me](https://hailuo3.me/blog/minimax-h3-prompt-guide). Lista de idiomas não encontrada.
-- Grok Imagine: áudio na mesma passada; diálogo entre aspas duplas, boca animada para casar — [omniart.studio](https://omniart.studio/blog/models-insights/grok-imagine-native-audio)
-- LTX-2.5: diálogo entre aspas com idioma nomeado; não inventar diálogo — alternativa "with natural lip-sync to the audio" — [deapi.ai](https://deapi.ai/blog/ltx-2-5-prompting-guide-multi-shot-scenes-native-audio-and-prompts-that-actually-cut)
-- Veo 3.1 (fora do escopo, referência): apontado como melhor para diálogo/lip-sync e áudio mais polido — [Atlas Cloud](https://atlascloud.ai/blog/guides/best-ai-video-generation-models-2026); [aimlapi](https://aimlapi.com/blog/best-ai-video-generators-2026-veo-3-1-kling-sora-2-seedance-more-compared)
-- Luma Ray 3.2 / Pika 2.5: nenhuma fonte encontrada sobre prompting de áudio/diálogo nativo.
+- [LIDO-OFICIAL] Kling 3.0: "The current series supports five major languages: Chinese, English, Japanese, Korean, and Spanish. The system also supports dialects and accents, and dialogue in different languages within the same scene." — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide). Sotaques podem ser pedidos no texto ("an Indian or British accent") — [kling.ai 10s guide](https://kling.ai/blog/kling-ai-long-video-prompts-10s-script-guide)
+- [LIDO-OFICIAL] Kling 3.0 Omni: Element Voice Control liga uma voz a um element; Video Element Reference captura traços visuais e de áudio de um vídeo de personagem (3 a 10 s; a tabela da mesma página diz "3 to 8 seconds") — [kling.ai Omni](https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element); [kling.ai 10s guide](https://kling.ai/blog/kling-ai-long-video-prompts-10s-script-guide)
+- [LIDO-TERCEIRO] **Kling 4.0** (fal, citando a tabela de specs da Kling): "Languages: Chinese, English, Japanese, Korean, Spanish, Portuguese, German (new), French (new), and more"; texto na tela nos mesmos idiomas; áudio "Two-channel stereo (new)"; "Reference audio: Voice reference only" — [fal What is Kling 4.0 (30/set/2026)](https://fal.ai/learn/tools/what-is-kling-4-0). A fal ressalva: "Kling also promises more accurate lip sync, and dialogue scenes will be the real test of that claim."
+- [LIDO-TERCEIRO] Kling 4.0, sintaxe (Luma): `[Character A], [VOICE / DELIVERY]:“[EXACT LINE]”`, com o idioma no descritor ("Davicho, American English, slightly out of breath…"); "its guide recommends putting spoken dialogue in quotation marks when specifying language or speech. Direct audio input currently functions as a voice-profile reference rather than an uploaded soundtrack" — [Luma Kling 4.0 guide](https://lumalabs.ai/learning-center/articles/kling-4-complete-guide)
+- [LIDO-TERCEIRO] Kling 3.0, sintaxe (fal): `[Character A: papel, descritor de voz]: “fala”`, depois `[papel, tom]: “fala”`; "Immediately," entre falas — [fal Kling 3.0 guide](https://blog.fal.ai/kling-3-0-prompting-guide/)
+- [LIDO-OFICIAL] Seedance 2.0: diálogo em `{}`; idioma menos comum deve ser marcado ("says in Japanese {…}"); "The language of dialogue must be consistent, and mixing Chinese and English should be avoided (except for proper nouns)." — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.5: "native generation in **more than 10 languages**" (lista não consta no guia). Os exemplos oficiais usam as duas notações: `Dialogue: <Lina> speaks in natural American English, using a young, soft, curious child's voice: {It's showing us the way.}` e `Dialogue (elderly woman): "Fly safe, my child. Come back to me."`. Voz por referência: "Image 1 depicts the protagonist John and uses the voice timbre from Audio 1." Edição de fala: "Only edit the man's dialogue in Video 1: change it to 'Don't come over here,' and adjust the accent to an American English accent..." — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- [LIDO-TERCEIRO] Seedance 2.0 na fal: aspas duplas geram voz e lip-sync; "Keep the lines short. Long monologues drift out of sync, so I split a speech into a couple of shorter lines and let the cuts carry it." — [fal Seedance 2.0 guide](https://fal.ai/learn/tools/seedance-2-0-prompting-guide)
+- [LIDO-OFICIAL] Wan: falas no formato "X says: 'xxx'" são preservadas exatamente; sem falas descritas "the model adds them freely"; "No dialogue." suprime fala; "No background music." suprime música. Sotaque é parte da fórmula de voz (exemplo: "in American English") — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-OFICIAL] Wan, aviso na mesma página (tabela "What not to prompt"): "Lip-synced dialogue to specific words — Lip sync to exact words does not work reliably" — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-OFICIAL] Wan, quatro princípios para vários falantes: rótulos únicos (`[Character A: Black-suited Agent]`), ancoragem visual, rótulos de voz distintos, ligação temporal ("Immediately,") — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-OFICIAL/TERCEIRO] MiniMax H3: aceita até 3 áudios de referência (2–15 s cada, total ≤ 15 s) — [MiniMax docs](https://platform.minimax.io/docs/guides/video-generation); clonagem de voz por prompt "Match the voice in Audio 1." e troca de fala num vídeo existente — [fal H3 guide](https://fal.ai/learn/devs/minimax-hailuo-3-prompting-guide-44-video-examples-fal). Lista de idiomas não encontrada.
+- [LIDO-OFICIAL] Pika 2.5: "Does Pika 2.5 generate sound? No — renders come back silent." — [Pika](https://create.pika.art/apps/pika-2-5)
+- [LIDO-OFICIAL] Luma ray-3.2: os parâmetros da API são resolução, duração, loop, hdr, exr_export, frames e keyframes; nenhum parâmetro de áudio aparece — [Luma API](https://docs.agents.lumalabs.ai/guides/videos/generation)
+- [LIDO-TERCEIRO] Grok Imagine: imagem e som numa passada; diálogo entre aspas duplas — [fal Grok guide](https://fal.ai/learn/tools/how-to-use-grok-imagine)
+- [LIDO-TERCEIRO] Dublagem como alternativa: Morphic recomenda dublar (transcrever, traduzir, revozear) e rodar lip-sync, e "Test a non-English scene first before committing a season." — [Morphic, best models for microdrama](https://morphic.com/resources/list/best-ai-models-for-microdrama)
+- [BUSCA] Alegações de lip-sync em português no Seedance ("8+ languages") — blogs de baixa autoridade, não verificado — [similarlabs](https://similarlabs.com/blog/kling-vs-seedance-vs-veo-3-vs-higgsfield)
 
 ### Inferences
-- Para novela em PT-BR, o caminho de menor risco hoje: (a) testar Seedance 2.5 com "Brazilian Portuguese" nomeado antes da fala; (b) ou gerar a cena sem fala/"No dialogue" e fazer voz PT-BR externa (TTS/ator) + lip-sync, ou usar referência de áudio (Seedance, H3, Wan i2v aceitam áudio de entrada) para que a boca siga uma gravação real em português.
-- Regras práticas transversais: uma fala curta por plano (≈12 palavras/5 s; ≈2,5 palavras/s), nomear o falante a cada linha, descrever tom, declarar música/silêncio explicitamente.
+- Para novela em PT-BR, ordem de teste sugerida: (1) Kling 4.0 com `Personagem, Brazilian Portuguese, <tom>: “fala”` — único com português listado numa tabela de specs; (2) Seedance 2.5 com `says in Brazilian Portuguese {fala}` (a regra oficial do 2.0 manda marcar idiomas que não sejam chinês/inglês); (3) qualquer modelo com voz de referência gravada em português (Seedance 2.5 "voice timbre from Audio 1", H3 "Match the voice in Audio 1", Kling voice reference). Plano B: gerar com "No dialogue." e dublar + lip-sync.
+- Kling 3.0 não lista português: usar 3.0 para planos sem fala ou com dublagem posterior.
+- Sotaque (PT-BR vs. PT-PT) deve ser declarado, já que Kling e Wan tratam sotaque como campo explícito.
 
 ### Gaps
-- Nenhum teste independente de diálogo em português brasileiro (sotaque, sincronia) em Kling, Seedance, Wan, H3, Grok ou LTX. Precisa de teste próprio.
-- Lista oficial de idiomas de Seedance 2.0/2.5, Wan 3.0, H3 e Kling 4.0 não confirmada.
-- Conflito não resolvido sobre a sintaxe Seedance (aspas vs. chaves).
+- Nenhum teste publicado de fala em português brasileiro em qualquer destes modelos; precisa de teste próprio.
+- Lista de idiomas do Seedance 2.5, do Wan 3.0 e do H3 não encontrada nas páginas lidas.
+- Tabela de specs do Kling 4.0 vista apenas via fal, não no kling.ai.
 
 ---
 
-## 3. Como funciona o multi-shot numa única geração? (com exemplos)
+## 3. Como funciona o multi-shot numa única geração?
 
 ### Takeaway
-Kling (até 6 planos, 15 s no 3.0), Seedance (planos numerados/timestamps, 15 s no 2.0 e até 30 s no 2.5), Wan 2.6+ (fórmula oficial com "Shot N [tempo]") e LTX-2.5 (cortes em prosa) geram sequência com cortes numa geração. A receita comum: descrição geral + planos numerados com duração, um enquadramento, um movimento de câmera e uma ação dominante por plano, mais uma linha de continuidade.
+Kling 3.0: até 6 planos em até 15 s, modo automático ou Custom Multi-Shot. Seedance 2.0: "Shot 1/2/3" sem timestamps (o próprio guia diz que tempo exato é instável); Seedance 2.5: timestamps de segundos inteiros ou "Shot N", até 30 s. Wan 2.6+: "Shot n [a–b s]". Kling 4.0: 3–30 s, multi-shot por padrão na Luma. H3: lista de planos com tempo em até 15 s.
 
 ### Cited Findings
-
-**Kling**
-- Multi-shot nativo com storyboard de até seis planos numa saída; em multi-shot cada plano pode ter de 1 a 15 s (fal) — [fal Kling 3.0 guide](https://blog.fal.ai/kling-3-0-prompting-guide); [fal How to use Kling 3.0 Pro](https://fal.ai/learn/tools/how-to-use-kling-3-0-pro)
-- Dois modos (oficial): multi-shot guiado por prompt e Custom Multi-Shot com duração, tamanho de plano, perspectiva, conteúdo e câmera por plano — [kling.ai](https://kling.ai/blog/kling-ai-prompt-guide)
-- Formato: prompt mestre + até 6 prompts de plano; rótulos "Multi shot Prompt 1, 2, 3" — [videoai.me](https://videoai.me/blog/kling-3-0-prompt-guide); formato rotulado com duração "Shot 1 (2s)" — [fuser.studio Kling O3](https://fuser.studio/articles/kling-o3-prompt-guide)
-- Fragmento literal (terceiros): "Shot 2 (3-5 seconds): Cut to hallway, little girl searching frantically. [Character B: Little Daughter, crying voice]" — [Atlabs](https://www.atlabs.ai/blog/kling-3-0-prompting-guide-master-ai-video-generation)
-- Fragmento literal (terceiros): "Reverse shot of man, sly smile, deep southern voice" — [The Design Inspiration](https://thedesigninspiration.com/news/tech/kling-3-0-tutorial-crafting-the-perfect-multi-shot-prompt/)
-- Linha de continuidade literal (terceiros): "Keep the same face, uniform, trench layout, and rain direction across both shots." — [GLBGPT](https://www.glbgpt.com/hub/kling-3-0-prompt-guide-for-better-ai-videos/)
-- Omni: criar Elements primeiro e escrever os planos com tags @ElementName — [vidguru](https://www.vidguru.ai/blog/kling-3.0-omni-guide.html); guia oficial Omni: [kling.ai Omni reference workflows](https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element)
-- Kling 4.0: fontes encontradas não descrevem o multi-shot — [fal Kling 4.0](https://fal.ai/learn/tools/what-is-kling-4-0)
-
-**Seedance**
-- Numerar os planos e declarar a duração total no início; uma ação dominante por plano — [tryseedance.ai](https://tryseedance.ai/blog/the-seedance-2-0-prompt-guide); [C.W.K. Prompt Academy](https://www.creativeworksofknowledge.com/en/cwk-quests/prompt-academy/guides/seedance-20/)
-- Timestamps no prompt: "[0-4s]:", "[4-9s]:" até 15 s, cada plano com câmera, ação e luz próprias — [fal Seedance 2.0 guide](https://fal.ai/learn/tools/seedance-2-0-prompting-guide)
-- Template literal (seção marcada Seedance 2.5): Shot 1 [0:00-0:03] - "shot size", "camera move", "subject and action", "sound" — [seedance.tv](https://www.seedance.tv/blog/seedance-2-0-prompt-guide-2026)
-- Título de plano literal: "Shot 1: The Scale (Extreme Wide Shot)" — [Higgsfield Seedance guide](https://higgsfield.ai/blog/seedance-prompting-guide)
-- Seedance 2.5: até 30 s por geração, incluindo plano-sequência de 30 s com estrutura multi-shot — [cinemadrop](https://www.cinemadrop.com/blog/seedance-2-5); keyframes, grades de storyboard e referências de blockout cobertos na orientação oficial — [Luma Seedance 2.5 guide](https://lumalabs.ai/learning-center/articles/seedance-2-5-complete-guide)
-- Seedance 1.0 Pro já tinha "multi-shot narrative" (possivelmente desatualizado) — [BytePlus](https://docs.byteplus.com/docs/ModelArk/1631633)
-
-**Wan**
-- Formato oficial: "Shot 1 [0–3 s]" seguido de "Shot 2 [3–6 s]"; exemplo oficial de três planos com um menino num playground, com corte seco e enquadramento fixo (sem diálogo) — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt); exemplo de detetive com "Shot 1 [0-3s]" e "Shot 2 [3-6s]" — [blog Alibaba Cloud](https://www.alibabacloud.com/blog/602776)
-- API: só wan2.6-t2v usa "prompt_extend": true e "shot_type":"multi"; no 2.7 o parâmetro sumiu (controla-se pelo prompt) — [API reference](https://alibabacloud.com/help/en/model-studio/text-to-video-api-reference); [help.aliyun.com](https://help.aliyun.com/en/model-studio/text-to-video-prompt)
-- Duração por plano: fontes divergem — 2 a 5 s com timestamps contíguos — [wan30.video](https://wan30.video/wan-3-0-prompt-guide/) vs. "oficial" 4 a 6 s — [note.com](https://note.com/old_pgmrs_will/n/nc1bb0ed40979?hl=en)
-- Fragmento literal de template (terceiros): "Shot 1 [0-3s]: A man ... Shot 2 [3-5s]: An ox..." — [wan30.video](https://wan30.video/wan-3-0-prompt-guide/)
-- Vercel (secundário): o modelo decide a estrutura de cenas a partir do prompt — [Vercel wan-v2.6-t2v](https://vercel.com/ai-gateway/models/wan-v2.6-t2v)
-
-**Outros**
-- LTX-2.5: multi-shot numa passada; cortes escritos em prosa — [deapi.ai](https://deapi.ai/blog/ltx-2-5-prompting-guide-multi-shot-scenes-native-audio-and-prompts-that-actually-cut)
-- Grok Imagine: segmentos com tempo "(0-4s)" — [omniart.studio](https://omniart.studio/blog/models-insights/grok-imagine-native-audio)
-- Pika: Pikaframes (2–5 stills) é interpolação entre keyframes, não multi-shot com cortes — [Pika](https://create.pika.art/apps/pika-2-5)
-- Luma Ray 3.2: keyframes presos a índices de frame; endpoints corretos não garantem movimento coerente entre eles — [Luma Ray3.2 core concepts](https://lumalabs.ai/learning-center/articles/ray-3-2-introduction-and-core-concepts); [fuser.studio](https://fuser.studio/articles/luma-ray-3-2-guide)
+- [LIDO-OFICIAL] Kling: "Kling VIDEO 3.0 and Kling VIDEO 3.0 Omni support Multi-Shot generation and up to 15 seconds of video"; estrutura-exemplo de 4 planos (villa: geral → close da mulher falando → close do homem sussurrando → médio dos dois); vocabulário: "shot-reverse-shot dialogue, cross-cutting dialogue, voice-over, push-in camera movement, close-up, wide shot, or tracking shot" — [kling.ai Omni](https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element)
+- [LIDO-OFICIAL] Kling "AI Director": "a complete scene with up to six distinct shots in one pass". Automático: o modelo decide os cortes a partir de verbos e substantivos; Custom: conteúdo e duração por plano (exemplo: 3 s + 4 s + 3 s) — [kling.ai 10s guide](https://kling.ai/blog/kling-ai-long-video-prompts-10s-script-guide)
+- [LIDO-OFICIAL] Kling, notação usada no exemplo oficial: `[Shot 1: Wide shot] … [Shot 2: Medium shot] … [Shot 3: Close-up shot] …` — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide)
+- [LIDO-TERCEIRO] Kling na API fal: "Master Prompt: …" + "Multi shot Prompt 1: … (Duration: 5 seconds)" — [fal Kling 3.0](https://blog.fal.ai/kling-3-0-prompting-guide/)
+- [LIDO-TERCEIRO] Kling 4.0: template "SCENE CONTEXT / SHOT 1 — 0:00–0:03 (Framing, Camera, Action) / … / CONTINUITY / AUDIO"; "give each shot one primary idea"; para evitar cortes: "One continuous [DURATION] master shot. No cuts, no angle changes, and no scene transitions." — [Luma Kling 4.0 guide](https://lumalabs.ai/learning-center/articles/kling-4-complete-guide)
+- [LIDO-OFICIAL] Seedance 2.0: "Use identifiers such as Shot 1, Shot 2, and Shot 3 … Do not impose strict limits on the duration of each segment"; "The model's support for precise timing (such as 0–3 seconds) is unstable, and forcibly limiting duration may lead to abnormal generation results."; "Try to specify only 1 type of camera movement in a single shot." — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.0, extensão vs. costura: plano-sequência por extensão para "dialogue scenes" numa só cena; clipes separados costurados para viradas e ação. Ao costurar extensões: cortar 6 frames do fim do clipe anterior e 1 frame do início do seguinte — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.5: "Seedance 2.0 does not respond to timestamps and only responds to shot numbers, while Seedance 2.5 supports integer-second timestamps."; formatos "0-3 seconds...3-7 seconds...7-15 seconds", "[1s-4s]....[4s-8s]", ponto no tempo ("at the 5-second mark") e tempo relativo ("After 3 seconds, …"); sem lacunas na linha do tempo; conteúdo demais num intervalo gera cortes em excesso ou omissões — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.5, storyboard multi-painel: até 15 painéis; preferir storyboard de traço simples sem texto; para alinhamento estrito usar keyframes — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- [LIDO-TERCEIRO] Seedance 2.5: "around three or four meaningful beats per 15 seconds" como ponto de partida — [Luma Seedance 2.5 guide](https://lumalabs.ai/learning-center/articles/seedance-2-5-complete-guide)
+- [LIDO-OFICIAL] Wan: 'Shot 1 xxxx, Shot 2 xxxx' ou 'Shot 1 [0–3 s] xxxx, Shot 2 [3–6 s] xxx'; transições escritas ("Hard cut transition, fixed camera position") — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt). Contradição na mesma página: a tabela "What not to prompt" diz "Rapid scene changes within a single clip — Cuts happen between clips, not within them. One clip = one continuous shot".
+- [LIDO-TERCEIRO] H3: blocos com tempo "[0 to 2 seconds] … [10 to 15 seconds] …"; setas "→ Hard cut." nos exemplos — [fal H3](https://fal.ai/learn/devs/minimax-hailuo-3-prompting-guide-44-video-examples-fal)
+- [LIDO-OFICIAL] Pika: Frames = 2 a 5 stills com uma transição por par (1–5 s cada, ou 10 s com dois frames); é interpolação, não corte — [Pika](https://create.pika.art/apps/pika-2-5)
+- [LIDO-OFICIAL] Luma ray-3.2: 1–64 keyframes com índices de frame (5 s → 0–120; 10 s → 0–240), mutuamente exclusivos com start_frame/end_frame/loop — [Luma API](https://docs.agents.lumalabs.ai/guides/videos/generation)
 
 ### Inferences
-- Esqueleto multi-shot (RECONSTRUÇÃO DO PESQUISADOR, não é prompt verbatim de nenhuma fonte), compatível com as convenções Kling/Seedance/Wan:
-  `[Descrição geral: lugar, hora, personagens com @referência e roupa]. Shot 1 [0-4s]: plano geral, câmera fixa, <ação>. Shot 2 [4-9s]: plano médio sobre o ombro, <Personagem A> diz, em voz baixa e tensa: "<fala curta>". Shot 3 [9-15s]: close em <Personagem B>, push-in lento, reação silenciosa. Áudio: som ambiente <x>, sem música. Manter mesmo rosto, figurino e direção de luz em todos os planos.`
-- Para campo/contracampo de novela, as fontes sugerem ~5 s por plano e uma fala por plano.
+- Para campo/contracampo: Kling 3.0 (rótulos de falante + "Immediately,") ou Seedance (Shot 1/2/3 com a fala dentro do plano). No Seedance 2.0 não pôr segundos; no 2.5, Wan e Kling 4.0, pôr.
+- Cenas longas de conversa: gerar um plano contínuo e estender (recomendação oficial Seedance) costuma ser mais estável que forçar muitos cortes numa geração.
+- Esqueleto abaixo é RECONSTRUÇÃO DO PESQUISADOR (não verbatim), combinando as convenções lidas: `Image 1 = <personagem A>; Image 2 = <personagem B>; Image 3 = <cenário>. Resumo: <quem, onde, o quê, estilo>. Shot 1 (0-4s): plano geral, câmera fixa, <ação>. Shot 2 (4-9s): plano médio sobre o ombro; <A> <gesto>; <A>, voz baixa e tensa, em português do Brasil: "<fala curta>". Shot 3 (9-15s): close em <B>, push-in lento, reação em silêncio. Áudio: <ambiente>; No background music. Manter rosto, figurino e direção da luz em todos os planos. No subtitles.`
 
 ### Gaps
-- Nenhum exemplo oficial completo de multi-shot COM diálogo foi recuperado (o exemplo oficial Wan não tem fala; exemplos Kling/Seedance são de terceiros). Exemplo de terceiros com fala em 3 planos/15 s: [Runware Wan 2.6 examples](https://runware.ai/docs/models/alibaba-wan2-6/examples).
-- Limite de planos por geração no Seedance 2.0/2.5 e Wan não confirmado.
+- Limite de planos por geração no Seedance e no Wan não consta nos guias lidos.
+- Como o multi-shot do Kling 4.0 aparece no app da própria Kling (só visto via Luma).
 
 ---
 
-## 4. Que vocabulário de câmera cada modelo obedece de forma confiável?
+## 4. Que vocabulário de câmera cada modelo obedece?
 
 ### Takeaway
-Regra universal nas fontes: um movimento de câmera nomeado por plano, com velocidade; termos clássicos (push-in/dolly in, pull back, pan, tilt, tracking, orbit, static) funcionam em todos. Hailuo legacy usa comandos em colchetes; Higgsfield usa presets fora do prompt; Wan 2.2 local responde a termos simples e a "static camera".
+Todos os guias oficiais lidos aceitam terminologia clássica em linguagem natural e recomendam um movimento por plano. Seedance 2.5 publica a lista mais completa; Wan publica um dicionário inteiro de termos de luz, plano e ângulo.
 
 ### Cited Findings
-- Kling: um movimento principal por plano; câmera e sujeito devem trabalhar juntos — [Screenweaver](https://www.screenweaver.ai/blog/prompting-kling-guide); referência de termos (terceiros) — [videoai.me camera movement prompts](https://videoai.me/blog/kling-ai-camera-movement-prompts)
-- Hailuo Director (legacy): "[Push in]", "[Pan left]", "[Tilt up]", "[Tracking shot]", "[Static shot]"; aceita linguagem natural, mas comandos explícitos dão mais precisão; 15 comandos — [minimax-ai.chat](https://minimax-ai.chat/models/minimax-hailuo-director-models/). H3: linguagem natural descrevendo movimento, amplitude e velocidade (ex.: câmera empurrando lentamente em direção a um objeto) — [Luma H3 guide](https://lumalabs.ai/learning-center/articles/minimax-h3-prompt-guide)
-- Wan 2.2 (ComfyUI, comunidade): "slow dolly in", "orbital camera", "pan left"; especificar tipo (pan, tilt, push-in, pull-back) e ritmo (slow, steady, brisk); para travar: "static camera", "no zoom, no pan" — [wan27.org Wan 2.2 guide](https://wan27.org/blog/wan-2-2-prompt-guide); [HF forum](https://discuss.huggingface.co/t/how-to-get-the-most-out-of-prompts-for-wan-models/170354)
-- Wan 2.6+ (oficial): controle por plano de posição de câmera; exemplo com "hard cut" e enquadramento fixo — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
-- Luma: nomear movimento específico (dolly, aerial descent) — [Luma learning hub](https://lumalabs.ai/learning-hub/luma-video-models-guide-ray3.14-veo-sora-kling-compared); kit de movimento: identidade do sujeito, movimento temporizado, um caminho de câmera com velocidade — [promptmake](https://promptmake.net/blog/luma-dream-machine-prompts)
-- Higgsfield: presets de câmera na UI; contagens divergem (Director Panel com 18 movimentos no Cinema Studio 2.5; "30+"; "50+") — [GitHub OSideMedia skill](https://github.com/OSideMedia/higgsfield-ai-prompt-skill/blob/main/skills/higgsfield-cinema/SKILL.md); [hooked.so](https://www.hooked.so/prompts/higgsfield); [memons.ai](https://memons.ai/higgsfield-prompt-cheat-sheet)
-- Pika (comunidade): manter movimento de câmera e de sujeito separados, não sobrecarregar — [promptmake Pika](https://promptmake.net/blog/pika-ai-prompts-guide)
-- Seedance template de plano: "shot size", "camera move", "subject and action", "sound" — [seedance.tv](https://www.seedance.tv/blog/seedance-2-0-prompt-guide-2026)
+- [LIDO-OFICIAL] Kling: "close-up, wide shot, low angle, slow push-in, pan, tilt, or tracking shot"; enquadramentos Extreme Close up, Medium Close up, Full Body Shot, Establishing Wide Shot; composição "centered", "rule of thirds", "off center"; ritmo "slow push-in", "steady tracking shot", "quick cut to a close-up reaction" — [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide)
+- [LIDO-TERCEIRO] Kling 3.0 entende "profile shots, macro close-ups, tracking shots, POV, and shot-reverse-shot dialogue" — [fal Kling 3.0](https://blog.fal.ai/kling-3-0-prompting-guide/); Kling 4.0 promete movimentos mais naturais em "push-ins, pans, orbits and shot-size changes" — [fal Kling 4.0](https://fal.ai/learn/tools/what-is-kling-4-0)
+- [LIDO-OFICIAL] Seedance 2.0: "medium shot, close-up, wide shot, slow push-in, smooth lateral tracking, fixed shot"; um tipo de movimento por plano — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.5: planos "extreme wide shot/wide shot/medium shot/medium close-up/close-up"; movimentos "push in/pull out/pan/track/follow/orbit/dive/pull back/tilt up/handheld shake"; ângulos "low angle/overhead shot/first-person perspective"; técnicas "one-shot/long take, Hitchcock zoom/dolly zoom, aerial perspective, FPV, bullet time, handheld shot, and speed ramp". Termo técnico raro → [termo + explicação], ex.: "Rack focus: the focus shifts smoothly; …". Transições: dizer gatilho e método — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.5 permite copiar câmera de um vídeo: "Refer to the action of casting the spell in Video 1 and the wrap-around camera movement in Video 2." — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- [LIDO-OFICIAL] Wan i2v: "camera pushes in", "camera moves left"; para travar: "fixed camera". Prompts oficiais abrem com etiquetas de estética separadas por vírgula ("Rim light, low contrast, medium close-up, daylight, left-heavy composition, clean single shot, warm tones, soft light, …") — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- [LIDO-TERCEIRO] H3: "push, pull, pan, truck, tilt, tracking, arc, static shots, camera shake, POV, and roll" — [Luma H3 guide](https://lumalabs.ai/learning-center/articles/minimax-h3-complete-guide); também lente e película ("subtle handheld shake, then push in quickly and rack focus", "fine grain, soft highlight halation") — [fal H3](https://fal.ai/learn/devs/minimax-hailuo-3-prompting-guide-44-video-examples-fal)
+- [LIDO-TERCEIRO] Seedance na fal: "Dolly, pan, tilt, crane, push-in, rack focus, locked-off, the model reads all of these cleanly, where "epic cinematic camera" can go a hundred directions." — [fal Seedance 2.0](https://fal.ai/learn/tools/seedance-2-0-prompting-guide)
+- [BUSCA] Wan 2.2 local: "slow dolly in", "orbital camera", "pan left", "static camera", "no zoom, no pan" — não verificado nesta passada — [HF forum](https://discuss.huggingface.co/t/how-to-get-the-most-out-of-prompts-for-wan-models/170354)
 
 ### Inferences
-- Vocabulário seguro para drama em todos: static/locked-off shot, slow push-in (dolly in), slow pull-back, pan left/right, tilt up/down, tracking/follow shot, orbit/arc, handheld, over-the-shoulder, close-up/medium/wide, hard cut. Sempre com velocidade ("slow", "steady").
-- Para diálogo, câmera fixa ou push-in lento reduz risco de deformar rosto/lip-sync (inferência a partir da regra de um movimento por plano).
+- Lista segura para todos: locked-off/fixed camera, slow push-in, pull back, pan, tilt, tracking/follow, orbit/arc, handheld, over-the-shoulder, close-up/medium/wide, hard cut. Sempre com velocidade.
+- Em diálogo, câmera fixa ou push-in lento + "Keep the speaking face visible" (Kling oficial).
 
 ### Gaps
-- Listas oficiais completas de termos de câmera (Kling, Seedance, Wan, 15 comandos Hailuo) não recuperadas. Motion brush do Kling: nenhuma fonte de 2026 encontrada (possivelmente recurso de versões 1.x/2.x; não verificado).
+- Motion brush do Kling: nenhuma menção nos guias 3.0 lidos (o nav cita "Motion Control"); não verificado.
+- Presets de câmera do Higgsfield: não lidos.
 
 ---
 
-## 5. Qual modelo é melhor para qual trabalho (comparações do fim de 2026)?
+## 5. Qual modelo é melhor para qual trabalho? (specs, preços, falhas)
 
 ### Takeaway
-Não há veredito único; as fontes recomendam rotear planos por tipo. Tendência: Seedance (2.0/2.5) para diálogo com lip-sync não inglês, consistência de personagem e multi-shot com áudio; Kling (3.0/4.0) para movimento, custo, 4K e áudio em inglês; Veo 3.1 para diálogo/realismo premium; Wan 3.0 para planos longos com vários personagens e Wan 2.2 para uso local/aberto. Muitas fontes são de vendedores — tratar como provisório.
+As fontes lidas recomendam rotear por tipo de plano. Seedance (2.0/2.5) é apontado para diálogo, lip-sync e continuidade de personagem; Kling para movimento/ação, 4K e custo; Veo 3.1 para planos de estabelecimento; Wan 3.0 para tomadas longas multipersonagem; Grok Imagine para "talking heads". Todas essas comparações vêm de plataformas que vendem os modelos.
 
 ### Cited Findings
-- Higgsfield (vendedor): Seedance 2.5 melhor para filmes multi-shot com áudio sincronizado; WAN 3.0 melhor para planos longos com vários personagens; Veo 3.1 melhor para cenas amplas externas/clima; lista Kling 3.0 e MiniMax Hailuo 2.3 entre os líderes — [Higgsfield 5 Best AI Video Models 2026](https://higgsfield.ai/blog/5-Best-AI-Video-Models-2026-Tested-Compared)
-- Microdrama: benchmark favorece Seedance 2.0 para diálogo/lip-sync por geração conjunta áudio-vídeo; ~95% de consistência de personagem é número autodeclarado — [minionarts](https://www.minionarts.com/blogs/seedance-2-vs-kling-3-microdrama-production-benchmark); Seedance com lip-sync em nível de fonema, forte fora do inglês; Kling 3.0 fechou boa parte da diferença em consistência — [Screenweaver Kling 3 vs Seedance 2](https://www.screenweaver.ai/blog/kling-3-vs-seedance-2)
-- Kling 4.0 vs Seedance 2.5: Kling com melhor consistência audiovisual geral em inglês; Seedance segura melhor a identidade sob efeitos pesados (chuva) — [piclumen](https://www.piclumen.com/blog/kling-4-0-vs-seedance-2-5/); Seedance mais forte para continuidade de personagem humano e diálogo complexo, Kling 4.0 Flash melhor para product shots rápidos e rascunhos baratos — [Atlas Cloud](https://www.atlascloud.ai/blog/tips/kling-4-flash-vs-seedance-2.5)
-- Custo: Kling 3.0 apontado como vencedor por tier gratuito e menor custo por vídeo — [dev.to/tekmag](https://dev.to/tekmag/veo-31-vs-runway-gen-45-vs-kling-30-best-ai-video-generator-compared-2026-14bl)
-- Atlas Cloud (vendedor): Seedance 2.0 no topo geral de 2026; áudio do Veo 3.1 o mais polido — [Atlas Cloud](https://atlascloud.ai/blog/guides/best-ai-video-generation-models-2026)
-- Lista dedicada: [Morphic, Best AI Models for Microdrama 2026](https://morphic.com/resources/list/best-ai-models-for-microdrama) (conteúdo não lido).
-- A consistência ainda depende de "character bible" limpo, descrições estáveis de figurino e adereços e aprovação separada de frames vizinhos — [codedesigns.eu](https://codedesigns.eu/ai-video-production-in-2026-character-consistency-finally-makes-it-usable/)
 
-**Specs reportadas (terceiros, conferir)**
-- Kling 3.0: multi-shot até 6 planos, até 15 s; Omni: até 7 imagens/elements por geração sem vídeo anexado — [fuser.studio](https://fuser.studio/articles/kling-o3-prompt-guide)
-- Kling 4.0: 3–30 s até 4K; Flash 3–20 s a 720p; até 10 keyframes de entrada; Omni Reference até 15 assets; limite de 26.000 caracteres em inglês / 11.000 não inglês no prompt Omni; HDR 10-bit e extensão até 2 min "em breve" — [Morphic](https://morphic.com/resources/models/kling-4); [monolithdesign](https://monolithdesign.agency/insights/kling-4-0-features-specs-flash); [anikuku](https://anikuku.com/blog/kling-4-release-date-latest-version-2026)
-- Seedance 2.0: 4–15 s; até 15 arquivos de referência (9 imagens, 3 vídeos, 3 áudios) — [Kapwing](https://www.kapwing.com/resources/how-to-use-seedance-2-0-a-guide-for-ai-video-creators/); na prática usar 4–5 referências — [hooked.so](https://www.hooked.so/prompts/seedance)
-- Seedance 2.5: até 30 s; até 50 referências (30 imagens, 10 vídeos, 10 áudios), citadas por posição [Image1]/[Video1]; resolução em conflito (1080p nativo + 4K vs. API máx. 720p) — [aivideobootcamp](https://aivideobootcamp.com/blog/seedance-2-5-complete-guide-2026/); [Morphic](https://morphic.com/resources/how-to/seedance-2-5-guide); edição por região sem regenerar o clipe — [Atlas Cloud prompt hub](https://www.atlascloud.ai/prompts-hub/seedance-2-5-prompt)
-- Wan 2.6: 720P/1080P; 5/10/15 s (outra entrada: inteiro de 2 a 15 s); wan2.6-i2v e i2v-flash aceitam primeiro frame + áudio — [Model Studio video generation](https://www.alibabacloud.com/help/en/model-studio/video-generation)
-- Wan 3.0: lançado 24/ago/2026 hospedado; em 16/out/2026 sem repositório/pesos no Hugging Face da Wan-AI — [wan30.video](https://wan30.video/wan-3-0-open-source/); contradito por guia que o chama "Apache 2.0 Open Source" — [resultado de busca, jxp.com](https://www.jxp.com/wan/blog/wan-3-0-prompt-guide)
-- MiniMax H3: 4–15 s (ou 5–15 s), 2560×1440 (2K), 24 fps, áudio estéreo nativo; até 9 imagens, 3 vídeos, 3 áudios; áudio sozinho não é aceito como única entrada — [Kapwing](https://www.kapwing.com/resources/how-to-prompt-minimax-h3-hailuo-3-0-a-guide-for-ai-video-creators/); [mixio.studio](https://mixio.studio/hailuo-h3-prompt-guide)
-- Luma Ray 3.2: até 16 keyframes e clipes de até 20 s a 1080p (anúncio); endpoints de edição em fal/Scenario listam até 64 keyframes, mutuamente exclusivos com start_image_url; vídeo-para-vídeo até 18 s — [fal ray-3.2](https://fal.ai/ray-3.2); [Scenario](https://help.scenario.com/articles/1727809780-luma-ray-3-2-the-essentials); [yuzoki](https://www.yuzoki.com/tools/luma)
-- Pika 2.5 Pikaframes: 2–5 stills, 1–5 s por transição — [Pika](https://create.pika.art/apps/pika-2-5)
-- Higgsfield Soul ID: 5–10 fotos de referência (outra fonte: 20+) travam o rosto entre planos — [frankx.ai](https://www.frankx.ai/guides/higgsfield-ai-video-guide); [cropupai](https://cropupai.com/blog/higgsfield-ai-prompting-guide/)
-- Grok Imagine: clipes de 6 a 15 s conforme guia/versão — [Replicate xai/grok-imagine-video](https://replicate.com/xai/grok-imagine-video)
+**Comparações (terceiros, com interesse comercial)**
+- [LIDO-TERCEIRO] Higgsfield (20/out/2026): "Seedance 2.5 is the best model for multi-shot films that need synced audio"; "Veo 3.1 is the best model for wide, outdoor and weather-driven scenes"; "WAN 3.0 is the best model for long takes with several characters on screen"; "Kling 3.0 is the best model for character-driven, multi-shot stories, in 4K, with consistent voices, and among the cheapest of the ten at 10 credits per 5-second 720p clip"; "Grok Imagine 1.5 is the best model for talking heads and animated stills with dialogue"; "HappyHorse is the best model for motion quality and scene coherence" — [Higgsfield, best AI video models 2026](https://higgsfield.ai/blog/5-Best-AI-Video-Models-2026-Tested-Compared)
+- [LIDO-TERCEIRO] MinionArts (16/jun/2026, Seedance 2.0 vs Kling 3.0 para microdrama): diálogo/lip-sync → Seedance; ação/movimento → Kling; consistência em 8–12 planos → Seedance ("95 percent reported identity preservation rate" — número reportado, não medido pelo autor); custo "broadly comparable: $0.50 to $2.50 per 10-second clip at 1080p"; recomendação: "route by scene type". ATENÇÃO: o texto afirma que o Kling 3.0 "has limited native audio capabilities" e "native 4K at 60fps", o que conflita com os guias oficiais da Kling (áudio nativo completo; 60 fps não aparece) — [MinionArts benchmark](https://www.minionarts.com/blogs/seedance-2-vs-kling-3-microdrama-production-benchmark)
+- [LIDO-TERCEIRO] Morphic: "There is no single best AI model for a microdrama… route each shot to the engine that handles it best"; Seedance "Best for: Dialogue beats and draft-then-final"; Kling "Best for: Character motion with lip sync"; Veo "Best for: Cinematic establishing shots… Overkill for routine dialogue coverage" — [Morphic](https://morphic.com/resources/list/best-ai-models-for-microdrama)
 
-**Modos de falha e correções**
-- Seedance: tag @ sem papel declarado é falha comum → dizer o que cada referência é (personagem, cenário, movimento) e religar o sujeito à referência a cada menção — [heyuan110](https://www.heyuan110.com/posts/ai/2026-07-11-seedance-2-prompt-guide/); [hooked.so](https://www.hooked.so/prompts/seedance)
-- Grok: sem instrução de áudio, vem música indesejada → declarar ambiência, 1–2 efeitos e música/silêncio — [omniart.studio](https://omniart.studio/blog/models-insights/grok-imagine-native-audio)
-- Wan: sem roteiro de fala, inventa diálogo → escrever as falas ou "No dialogue" — [note.com](https://note.com/old_pgmrs_will/n/nc1bb0ed40979?hl=en)
-- Wan 2.2 local: com LoRAs Lightx2v/Lightning usar CFG 1.0, o que desativa o prompt negativo (alternativas: NAG, CFGlessNegativePrompt); câmera lenta indesejada → shift 8 (T2V) ou 5 (I2V) e deixas como "24 fps"; negativo inicial: blur, flicker, morphing faces, watermarks; workflow 5B do ComfyUI vem com negativo padrão em chinês — [thundercompute (dez/2026)](https://www.thundercompute.com/blog/wan-2-2-comfyui-ai-video-model); [HF forum](https://discuss.huggingface.co/t/how-to-get-the-most-out-of-prompts-for-wan-models/170354); [aistudynow](https://aistudynow.com/how-to-write-better-wan-2-2-prompts-tested-in-comfyui/)
-- Luma: palavras vagas/contraditórias; "vibrant"/"hyper-realistic" degradam; checar o trajeto entre keyframes — [Luma help](https://lumaai-help.freshdesk.com/support/solutions/articles/151000223059-how-do-i-use-ray3-prompting-effectively-); [Luma field guide](https://lumalabs.ai/learning-center/articles/luma-video-models-field-guide)
-- Kling: falas longas demais por plano; diálogo pedido em modo sem áudio — [videoai.me](https://videoai.me/blog/kling-3-0-prompt-guide); [kling-4.ai](https://kling-4.ai/blog/kling-3-omni-prompt-guide)
+**Specs confirmadas**
+- [LIDO-OFICIAL] Kling 3.0/3.0 Omni: até 15 s; até 6 planos; áudio nativo; 5 idiomas; element = até 4 imagens de referência ou vídeo de 3–10 s; modo 4K nativo — [kling.ai Omni](https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element); [kling.ai 10s guide](https://kling.ai/blog/kling-ai-long-video-prompts-10s-script-guide); [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide)
+- [LIDO-TERCEIRO] Kling 4.0 (tabela da Kling via fal): 3–30 s; 720p/1080p/4K; 21:9, 16:9, 1:1, 9:16, Auto; até 10 keyframes; primeiro e último frame; prompt até 8.000 tokens; até 10 imagens, 5 vídeos (30 s somados), 7 elements (até 3 de vídeo), 15 referências no total; HDR 10-bit e extensão até 2 min "coming soon"; edição com até 5 clipes. Flash: 3–20 s, 720p, acesso antecipado desde 28/set. Lançamento: "October is the month Kling has given for the full release, without a specific day" — [fal Kling 4.0](https://fal.ai/learn/tools/what-is-kling-4-0). Em uso na Luma em 19/out/2026 — [Luma Kling 4.0](https://lumalabs.ai/learning-center/articles/kling-4-complete-guide). As datas "15/out" e o limite "26.000 caracteres" da 1ª passada não foram confirmados.
+- [LIDO-TERCEIRO] Seedance 2.0: duração "auto" ou de 4 a 15 s; 720p e 1080p na fal — [fal Seedance 2.0](https://fal.ai/learn/tools/seedance-2-0-prompting-guide). [LIDO-OFICIAL] Configuração recomendada de 4–5 assets (1–2 imagens de personagem + 1 de cena + 1 vídeo de câmera + 1 áudio); acima de 4 pessoas de referência a estabilidade cai — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- [LIDO-OFICIAL] Seedance 2.5: até 30 s; 30 imagens + 10 vídeos + 10 áudios (flash: 10/5/5); 1–5 sujeitos por referência áudio/vídeo e 1–8 por imagem funcionam melhor; proporção livre entre 0,4 e 2,5; saída MOV; edição melhor em vídeos de até 20 s — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md). [LIDO-TERCEIRO] Resolução: 480p, 720p, 1080p e 4K na fal ("native 30-second single-shot video at up to 4K") — [fal Seedance 2.5 model page](https://fal.ai/models/bytedance/seedance-2.5/text-to-video). Isto resolve o conflito da 1ª passada: 4K existe na fal; "API máx. 720p" não se confirmou.
+- [LIDO-OFICIAL] Wan 3.0 (wan3.0-video / -prime): até 30 s, 480P/720P/1080P, proporção adaptativa, duração inteligente, liga/desliga áudio, áudio de referência, primeiro/último frame, referências múltiplas de imagem, vídeo e áudio. HappyHorse 1.1: 1080P, 3–15 s, com áudio; a Alibaba o recomenda para t2v, i2v e r2v — [Model Studio video generation](https://www.alibabacloud.com/help/en/model-studio/video-generation)
+- [LIDO-OFICIAL] Wan aberto: o modelo mais recente no Hugging Face da Wan-AI é Wan2.2-Animate-2-14B (ago/2026) e Wan-Dancer-14B (jul/2026); não há Wan 2.5, 2.6, 2.7 nem 3.0 — [API Hugging Face, autor Wan-AI](https://huggingface.co/api/models?author=Wan-AI&sort=lastModified&direction=-1&limit=30). Coincide com [wan30.video](https://wan30.video/wan-3-0-open-source/) [LIDO-TERCEIRO]. A alegação "Apache 2.0" da 1ª passada está errada para o 3.0.
+- [LIDO-OFICIAL] MiniMax-H3: 768P ou 2K; 4–15 s (inteiros); até 3 vídeos e 3 áudios de referência — [MiniMax docs](https://platform.minimax.io/docs/guides/video-generation). [LIDO-TERCEIRO] Na fal: 5–15 s, 24 fps, 2K, estéreo, prompt até 7.000 caracteres, até 9 imagens + 3 vídeos + 3 áudios (12 arquivos); a fal o descreve como "released with open weights" — [fal H3](https://fal.ai/learn/devs/minimax-hailuo-3-prompting-guide-44-video-examples-fal). Não verifiquei o repositório de pesos.
+- [LIDO-OFICIAL] Luma ray-3.2: duração 5 s ou 10 s; 360p/540p/720p/1080p; HDR só em 720p/1080p e não com 10 s; start/end frame não com 10 s; 1–64 keyframes — [Luma API](https://docs.agents.lumalabs.ai/guides/videos/generation). ("20 s" e "16 keyframes" da 1ª passada não se confirmam na API.)
+- [LIDO-OFICIAL] Pika 2.5: 5 s só com texto; 5 ou 10 s com imagem; 720p/1080p; sem áudio — [Pika](https://create.pika.art/apps/pika-2-5)
+- [LIDO-TERCEIRO] Grok Imagine Video 1.5: até 15 s; edição de vídeo limitada a 8 s e 854×480 — [fal Grok](https://fal.ai/learn/tools/how-to-use-grok-imagine); Higgsfield Cinema Studio 4.0: até 30 s, até 50 referências — [Higgsfield](https://higgsfield.ai/blog/5-Best-AI-Video-Models-2026-Tested-Compared)
+
+**Preço por segundo (onde a página declara)**
+| Modelo | Preço | Fonte |
+|---|---|---|
+| MiniMax-H3 | 2K $0,13/s; 768P $0,08/s | [LIDO-OFICIAL] [MiniMax pricing](https://platform.minimax.io/docs/pricing/overview) |
+| MiniMax-H3-Highspeed | 768P $0,06/s; 480P $0,04/s | idem |
+| MiniMax-H3-Lite | 768P $0,04/s; 480P $0,025/s | idem (vídeo de entrada cobrado igual; áudio de entrada grátis; 5 primeiras imagens grátis) |
+| wan3.0-video-prime | 480P $0,068/s; 720P $0,14/s; 1080P $0,28/s | [LIDO-OFICIAL] [Model Studio pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing) (entrada + saída cobradas por segundo) |
+| wan3.0-video | 480P 0,05; 720P 0,1; 1080P 0,2 (por segundo; 30 s grátis em Singapura) | idem |
+| wan2.7-t2v / wan2.6-t2v | 720P $0,10/s; 1080P $0,15/s | idem |
+| Kling 3.0 Pro (fal) | $0,112/s sem áudio; $0,168/s com áudio; $0,196/s com voice control | [LIDO-TERCEIRO] [fal Kling v3 Pro](https://fal.ai/models/fal-ai/kling-video/v3/pro/text-to-video) |
+| Kling 3.0, modo 4K (app) | 30 créditos por segundo | [LIDO-OFICIAL] [kling.ai prompt guide](https://kling.ai/blog/kling-ai-prompt-guide) |
+| Seedance 2.0 (fal) | 720p $0,3034/s; 1080p $0,682/s, áudio incluído | [LIDO-TERCEIRO] [fal Seedance 2.0](https://fal.ai/learn/tools/seedance-2-0-prompting-guide) |
+| Seedance 2.5 (fal) | 480p ~$0,2205/s; 720p ~$0,4730/s; 1080p ~$1,164/s; 4K ~$1,840/s (16:9) | [LIDO-TERCEIRO] [fal Seedance 2.5](https://fal.ai/models/bytedance/seedance-2.5/text-to-video) |
+| Grok Imagine (fal) | t2v $0,05/s 480p, $0,07/s 720p; i2v 1.5 $0,08/s 480p, $0,14/s 720p + $0,01 por imagem | [LIDO-TERCEIRO] [fal Grok](https://fal.ai/learn/tools/how-to-use-grok-imagine) |
+
+**Modos de falha e correções (oficiais salvo indicação)**
+- Seedance 2.0 — rosto muda no meio (ID drift): usar close do rosto + corpo inteiro como imagens separadas; pôr os assets mais críticos primeiro; "Using multi-view character images is not recommended" no 2.0 (o 2.5 já aceita multi-view) — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- Seedance — legendas indesejadas: "Keep it subtitle-free" / "Avoid generating any text or subtitles"; gerar em paisagem e recortar para vertical ("the probability of generating subtitles in landscape is significantly lower than in portrait") — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- Seedance — personagens duplicados ("gêmeos"): ligar cada personagem à sua imagem a cada menção e acrescentar a restrição global "Do not generate duplicate avatars or a twin effect…"; não colar o roteiro inteiro como prompt — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- Seedance — degradação ao estender várias vezes: limitar o número de extensões; converter para "white 3D model" antes de continuar — [BytePlus 2.0](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md)
+- Seedance 2.5 — olhos brilhando com emoção intensa: trocar "fanatical"/"extremely shocked" por termos neutros como "amazed" — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- Seedance 2.5 — música apesar de "no BGM": abrir com uma "Audio policy (applies to all shots)", enumerar sinônimos (music, BGM, score, instrumental, melody, synth, ambient pad…) e repetir no fim; ou isolar vozes na pós — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- Seedance 2.5 — mapear referências só dentro da imagem (nome escrito na foto) causa confusão; mapear no texto — [BytePlus 2.5](https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md)
+- Wan — evitar: pessoas reais pelo nome; texto legível exato; sequências de ação longas; lip-sync de palavras exatas ("does not work reliably") — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- Kling/Wan — falas fundidas ou atribuídas ao personagem errado: rótulos únicos, ação antes da fala, "Immediately," entre falas — [fal Kling 3.0](https://blog.fal.ai/kling-3-0-prompting-guide/) [LIDO-TERCEIRO]; [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
+- Seedance (fal) — monólogos longos saem de sincronia: dividir em falas curtas entre cortes — [fal Seedance 2.0](https://fal.ai/learn/tools/seedance-2-0-prompting-guide) [LIDO-TERCEIRO]
+- [BUSCA] Wan 2.2 local: com LoRA Lightx2v usar CFG 1 (prompt negativo deixa de atuar); shift 8 (T2V) / 5 (I2V) contra câmera lenta — não verificado — [thundercompute](https://www.thundercompute.com/blog/wan-2-2-comfyui-ai-video-model)
 
 ### Inferences
-- Roteamento sugerido para novela/microdrama (inferência): cenas de diálogo com personagens recorrentes → Seedance 2.5 (ou 2.0) com referências; ação/movimento, inserts e volume barato → Kling 3.0/4.0 Flash; estabelecimento/exteriores premium → Veo 3.1; controle fino quadro a quadro e HDR → Luma Ray 3.2; pipeline local sem censura de custo → Wan 2.2 em ComfyUI (sem fala nativa confiável); Higgsfield como "hub" com presets de câmera e Soul ID sobre modelos de terceiros.
+- Custo: H3 e Wan 3.0 são várias vezes mais baratos por segundo via API oficial do que Seedance 2.5 na fal (ex.: 1080p/2K ≈ $0,13–0,28/s contra ≈ $1,16/s); Kling 3.0 Pro com áudio fica no meio ($0,168/s). Preços de plataformas diferentes não são diretamente comparáveis.
+- Roteamento para novela (inferência): diálogo com elenco fixo → Seedance 2.5 ou Kling 4.0 (este com português listado); ação e inserts → Kling 3.0/4.0; volume barato e rascunhos → H3 Lite/Highspeed ou Wan 3.0; estabelecimento premium → Veo 3.1; local/aberto → Wan 2.2 (sem fala nativa) ou, se os pesos do H3 forem confirmados, H3.
 
 ### Gaps
-- Nenhuma comparação independente e controlada com notas publicadas (dez/2026) foi encontrada; rankings neutros tipo Artificial Analysis não foram consultados.
-- Preços por segundo/crédito não levantados.
-- Resolução real do Seedance 2.5 e status open-source do Wan 3.0 em conflito.
+- Nenhuma comparação independente com notas publicadas; todas as lidas são de plataformas vendedoras.
+- Preços oficiais BytePlus (Seedance), tabela de créditos do app Kling, preço do Kling 4.0 e do Luma Ray 3.2 não capturados.
+- "Pesos abertos" do H3 não verificados em repositório.
 
 ---
 
-## 6. Prompts de exemplo testados para drama/cinema (verbatim)
+## 6. Prompts de exemplo verbatim para drama/cinema
 
 ### Takeaway
-Por causa do bloqueio de acesso direto, só foi possível registrar fragmentos literais curtos; abaixo estão todos os trechos exatos obtidos mais um índice de onde ficam as bibliotecas de prompts completos. O escritor do relatório NÃO deve apresentar reconstruções como prompts verbatim.
+Abaixo, 27 prompts copiados integralmente das páginas lidas (10 de fontes oficiais Kling/ByteDance/Alibaba, o restante de fal, Luma e Higgsfield), incluindo multi-shot com diálogo e uso de @referência. Nenhum está em português; os de diálogo servem de molde para trocar as falas.
 
 ### Cited Findings
 
-**Fragmentos literais obtidos (exatamente como retornados pela busca)**
-1. Kling 3.0, multi-shot com fala: "Shot 2 (3-5 seconds): Cut to hallway, little girl searching frantically. [Character B: Little Daughter, crying voice]" — [Atlabs](https://www.atlabs.ai/blog/kling-3-0-prompting-guide-master-ai-video-generation)
-2. Kling 3.0, tag de falante (terror): "[Character A: Investigator, shaky whisper]" — [Atlabs](https://www.atlabs.ai/blog/kling-3-0-prompting-guide-master-ai-video-generation)
-3. Kling 3.0, contracampo: "Reverse shot of man, sly smile, deep southern voice" — [The Design Inspiration](https://thedesigninspiration.com/news/tech/kling-3-0-tutorial-crafting-the-perfect-multi-shot-prompt/)
-4. Kling 3.0, continuidade: "Keep the same face, uniform, trench layout, and rain direction across both shots." (prompt de dois planos: close fixo de soldado em trincheira; no plano 2 ele sussurra em "low exhausted voice") — [GLBGPT](https://www.glbgpt.com/hub/kling-3-0-prompt-guide-for-better-ai-videos/)
-5. Kling Omni, rótulo: "Shot 1 (2s)" + enquadramento — [fuser.studio](https://fuser.studio/articles/kling-o3-prompt-guide)
-6. Seedance 2.0, diálogo a dois: The woman speaks first, saying: "You always arrive just on time — do you enjoy that feeling of cutting it close?" — fonte entre os resultados da busca de guias Seedance 2.0 (página exata não identificada; candidatas: [fal](https://fal.ai/learn/tools/seedance-2-0-prompting-guide), [Higgsfield](https://higgsfield.ai/blog/seedance-prompting-guide), [GitHub issastash](https://github.com/issastash/AI_Complete_Prompting_Guides/blob/main/Seedance_2.0_Complete_Prompting_Guide.md))
-7. Seedance, título de plano: "Shot 1: The Scale (Extreme Wide Shot)" — [Higgsfield](https://higgsfield.ai/blog/seedance-prompting-guide) (atribuição provável)
-8. Seedance 2.5, template: Shot 1 [0:00-0:03] - "shot size", "camera move", "subject and action", "sound" — [seedance.tv](https://www.seedance.tv/blog/seedance-2-0-prompt-guide-2026) (atribuição provável)
-9. Seedance, timestamps: "[0-4s]:", "[4-9s]:" — [fal Seedance 2.0 guide](https://fal.ai/learn/tools/seedance-2-0-prompting-guide)
-10. Wan (oficial), frase de controle: "Generate single shot." — [help.aliyun.com](https://help.aliyun.com/en/model-studio/text-to-video-prompt)
-11. Wan (oficial), rótulos: "Shot 1 [0–3 s]" / "Shot 2 [3–6 s]" — [Model Studio](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt)
-12. Wan 3.0, template: "Shot 1 [0-3s]: A man ... Shot 2 [3-5s]: An ox..." — [wan30.video](https://wan30.video/wan-3-0-prompt-guide/)
-13. Wan, supressão de fala: "No dialogue" — [note.com](https://note.com/old_pgmrs_will/n/nc1bb0ed40979?hl=en)
-14. Wan 2.6 (Runware), entrega de fala: "she begins speaking reassuringly" (prompt de 3 planos/15 s, talking head) — [Runware](https://runware.ai/docs/models/alibaba-wan2-6/examples)
-15. Wan 2.2, plano travado: "static camera, eye-level, medium shot..." / "no zoom, no pan" — [HF forum](https://discuss.huggingface.co/t/how-to-get-the-most-out-of-prompts-for-wan-models/170354)
-16. Hailuo Director (legacy): "[Push in]", "[Pan left]", "[Tilt up]", "[Tracking shot]", "[Static shot]" — [minimax-ai.chat](https://minimax-ai.chat/models/minimax-hailuo-director-models/)
-17. LTX-2.5: "with natural lip-sync to the audio" — [deapi.ai](https://deapi.ai/blog/ltx-2-5-prompting-guide-multi-shot-scenes-native-audio-and-prompts-that-actually-cut)
-18. Grok Imagine, segmento de tempo: "(0-4s)" — [omniart.studio](https://omniart.studio/blog/models-insights/grok-imagine-native-audio)
+**KLING**
 
-**Índice de bibliotecas com prompts completos (abrir para copiar na íntegra)**
-- Kling oficial: [prompt guide](https://kling.ai/blog/kling-ai-prompt-guide); [roteiros de 10 s](https://kling.ai/blog/kling-ai-long-video-prompts-10s-script-guide); [Omni reference workflows](https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element)
-- Kling terceiros: [fal Kling 3.0 guide](https://blog.fal.ai/kling-3-0-prompting-guide); [ImagineArt, 16 prompts](https://www.imagine.art/blogs/kling-3-0-prompt-guide); [Atlabs, 16 exemplos](https://www.atlabs.ai/blog/kling-3-prompt-examples-templates); [ManyMotions, 10 exemplos](https://manymotions.com/models/kling-3/prompting); [useapi multi-shot](https://useapi.net/blog/260216); [exemplos Omni](https://dev.pika.art/models/kling/kling-3.0/omni-video/examples)
-- Seedance oficial: [BytePlus Seedance 2.0 prompt guide](https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md); [versão zh-CN](https://docs.byteplus.com/zh-CN/docs/modelark/seedance-2-0-prompt-guide)
-- Seedance terceiros: [Higgsfield full prompt library](https://higgsfield.ai/blog/seedance-prompting-guide); [fal](https://fal.ai/learn/tools/seedance-2-0-prompting-guide); [Runway](https://runway.com/resources/seedance-2-0-prompt-guide); [ImagineArt, 70 prompts](https://imagine.art/blogs/seedance-2-0-prompt-guide); [GitHub Awesome-Seedance-2.0](https://github.com/makesupday/Awesome-Seedance-2.0-Prompt-and-Examples); [GitHub seedance-2-5-prompts](https://github.com/magiccreator-ai/seedance-2-5-prompts/blob/main/seedance-2-5-prompt-guide.md); [OpenArt 2.5, 30 prompts](https://openart.ai/blog/seedance-2-5-prompt-guide/); [Luma Seedance 2.5 guide](https://lumalabs.ai/learning-center/articles/seedance-2-5-complete-guide)
-- Wan oficial: [Model Studio prompt guide](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt); [blog 602776](https://www.alibabacloud.com/blog/602776); [recipe 602777](https://www.alibabacloud.com/blog/model-studio-wan-video-generation-prompts-recipe_602777)
-- Wan terceiros: [GitHub Awesome-wan-3-0-prompts](https://github.com/imagineVid/Awesome-wan-3-0-prompts-and-skills); [Oxen WAN 3.0 guide](https://www.oxen.ai/blog/wan-30-prompting-guide); [GitHub Wan 2.2 ComfyUI guide](https://github.com/Zambav/ComfyUI-Agent-Toolkit/blob/main/prompting-guides/wan-2.2-prompting-guide.md); [Picsart, 24 prompts](https://picsart.com/blog/wan-prompt-guide/)
-- Hailuo/H3: [fal, 44 exemplos em vídeo](https://fal.ai/learn/devs/minimax-hailuo-3-prompting-guide-44-video-examples-fal); [ImagineArt, 40 prompts](https://www.imagine.art/blogs/hailuo-3-0-prompt-guide); [Krea, 10 prompts](https://www.krea.ai/blog/10-best-minimax-h3-prompts-for-ai-film-influencers-and-omni-reference-2026); [GitHub awesome-minimax-h3-prompts](https://github.com/xianyu110/awesome-minimax-h3-prompts/blob/main/README.md)
-- Luma: [Ray3 prompting (help)](https://lumaai-help.freshdesk.com/support/solutions/articles/151000223059-how-do-i-use-ray3-prompting-effectively-); [field guide](https://lumalabs.ai/learning-center/articles/luma-video-models-field-guide)
-- Higgsfield: [guia de curta-metragem](https://higgsfield.ai/blog/ai-short-film-youtube-guide); [hooked.so, 24 exemplos](https://www.hooked.so/prompts/higgsfield)
-- Pika: [memons.ai, 36 prompts](https://memons.ai/best-pika-prompts); Grok: [fal](https://fal.ai/learn/tools/how-to-use-grok-imagine)
+P1 — Kling 3.0, discussão de casal, diálogo com tom [LIDO-TERCEIRO, fal] — https://blog.fal.ai/kling-3-0-prompting-guide/
+```
+A dim kitchen late at night.
+Only the refrigerator hum fills the silence.
+A plate is set down too hard.
+Ceramic clinks sharply.
+[Character A: Exhausted Partner, trembling frustrated voice]: “You never listen to me.”
+Immediately, the other partner turns around, eyes wide.
+[Character B: Defensive Partner, shouting loudly]: “Because you never stop blaming!”
+The exhausted partner exhales shakily.
+[Exhausted Partner, voice cracking]: “I’m not blaming… I’m begging.”
+Silence.
+The defensive partner sighs heavily.
+[Defensive Partner, softly, regretful]: “I don’t know how to fix this.”
+A sad piano chord enters quietly.
+```
+
+P2 — Kling 3.0, interrogatório [LIDO-TERCEIRO, fal] — https://blog.fal.ai/kling-3-0-prompting-guide/
+```
+A sleek modern interrogation room with cold LED lighting.
+Muted gray walls, a glass window, security cameras blinking red.
+Low atmospheric suspense music hums with deep bass drones.
+A detective in a navy suit leans forward slowly.
+His hands rest calmly on the table.
+[Character A: Lead Detective, controlled serious voice]: “Let’s stop pretending.”
+Immediately, the suspect shifts in their chair, tense.
+[Character B: Prime Suspect, sharp defensive voice]: “I already told you everything.”
+The detective slides a folder across the table.
+Paper scraping sound.
+[Lead Detective, calm but threatening tone]: “Then explain why your fingerprints are here.”
+The suspect’s breathing quickens.
+[Prime Suspect, voice trembling]: “That’s impossible…”
+The detective stands suddenly, chair scraping back.
+Music tightens with a rising pulse.
+```
+
+P3 — Kling 3.0, dois amigos no carro à noite [LIDO-TERCEIRO, fal] — https://blog.fal.ai/kling-3-0-prompting-guide/
+```
+Inside a parked car at night.
+Rain tapping softly on the roof.
+Low lo-fi music playing from the speakers.
+A driver grips the steering wheel, nervous.
+[Character A: Driver Friend, hesitant voice]: “So… are you mad at me?”
+Immediately, the passenger stares out the window.
+[Character B: Passenger Friend, quiet cold tone]: “I don’t know.”
+The driver swallows.
+[Driver Friend, softly speaking]: “That’s worse than yes.”
+The passenger sighs deeply.
+[Passenger Friend, tired voice]: “I just didn’t expect it from you.”
+```
+
+P4 — Kling 3.0, reencontro no banco da praça [LIDO-TERCEIRO, fal] — https://blog.fal.ai/kling-3-0-prompting-guide/
+```
+A quiet park bench in the late afternoon.
+Birds chirping. Wind through trees.
+Soft acoustic guitar music.
+Two old friends sit side by side.
+One smiles softly.
+[Character A: Old Friend 1, warm nostalgic voice]: “It’s been… what, ten years?”
+Immediately, the other laughs quietly.
+[Character B: Old Friend 2, emotional voice]: “Too long.”
+Pause.
+[Old Friend 1, softly speaking]: “I missed you.”
+The other nods slowly.
+[Old Friend 2, whispering]: “Me too.”
+```
+
+P5 — Kling 3.0, família de manhã, quatro falantes [LIDO-TERCEIRO, fal] — https://blog.fal.ai/kling-3-0-prompting-guide/
+```
+A busy kitchen in the morning.
+Cereal pouring. Coffee machine buzzing.
+Kids running footsteps. Backpack zippers.
+A mother flips toast quickly, stressed.
+[Character A: Mom, fast urgent voice]: “Shoes on! We’re leaving in five minutes!”
+Immediately, a little girl whines from the hallway.
+[Character B: Little Daughter, crying voice]: “I can’t find my sweater!”
+The older brother groans dramatically.
+[Character C: Older Brother, annoyed sarcastic tone]: “Because you never put it away.”
+Mom sighs heavily.
+[Mom, shouting louder]: “Nobody is fighting before 8 AM!”
+The dad walks in calmly sipping coffee.
+[Character D: Dad, sleepy amused voice]: “Good morning, team.”
+Mom turns sharply.
+[Mom, exhausted voice]: “Help.”
+```
+
+P6 — Kling 3.0, formato multi-shot da API (master + planos com duração) [LIDO-TERCEIRO, fal] — https://blog.fal.ai/kling-3-0-prompting-guide/
+```
+Master Prompt: Joker begins his iconic dance descent down the stairs, arms outstretched, pure chaotic joy. 
+Multi shot Prompt 1: Man in red suit starts dancing at top of stairs, taking first exaggerated steps down, arms spreading wide, head tilting back in ecstasy, cigarette smoke trailing (Duration: 5 seconds)
+Multi shot Prompt 2: Continuing wild dance down concrete steps, spinning and kicking, coat flapping dramatically, pure liberation and madness, reaching the bottom with triumphant pose (Duration: 5 seconds)
+```
+
+P7 — Kling 3.0, três planos rotulados [LIDO-OFICIAL] — https://kling.ai/blog/kling-ai-prompt-guide
+```
+[Shot 1: Wide shot] A futuristic cyberpunk female pilot walking through a neon-lit hangar toward her starship. 
+[Shot 2: Medium shot] She stops and looks at the ship, a determined expression on her face. 
+[Shot 3: Close-up shot] Her hand touches the cold metallic hull of the ship. 
+High consistency, cinematic lighting, 4K, realistic textures.
+```
+
+P8 — Kling 3.0, movimento de câmera composto (dolly-in + pan + tilt) [LIDO-OFICIAL] — https://kling.ai/blog/kling-ai-prompt-guide
+```
+A smooth and deliberate dolly-in tracking shot approaching a classical marble statue of a graceful female figure standing on an elegant stone terrace. The camera starts from a medium-wide distance and slowly moves forward toward the statue with cinematic precision. As the dolly-in progresses, the camera simultaneously performs a subtle pan right and a gentle tilt upward, gradually revealing the statue’s intricate details, flowing drapery, serene facial expression, and elegant posture from a lower angle to a more heroic low-angle view. The movement is fluid, professional-grade, steady, and perfectly controlled, showcasing masterful camera work. Highly cinematic, realistic lighting with soft natural daylight, subtle god rays, and gentle atmospheric haze. Photorealistic, 8K detail, masterpiece cinematography
+```
+
+P9 — Kling 3.0 Omni, referências por @element [LIDO-OFICIAL] — https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element
+```
+Pure black background where a river of color matching the @kling lipstick bullet flows out of the darkness, leaving a saturated and flawless trail; subsequently, the trail comes alive like a liquid river, spreading and bleeding elegantly across the surface to form the pattern of @logo; then the liquid color converges into the actual bullet of the @kling lipstick placed on a water surface; the lipstick is surrounded by delicate water and flower buds, where the flowers slowly bloom as subtle ripples spread across the water surface.
+```
+
+P10 — Kling 3.0, estrutura oficial de cena de diálogo em 4 planos (esboço, não prompt completo) [LIDO-OFICIAL] — https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element
+```
+● Shot 1: Wide shot of a European villa terrace where a man and woman sit.
+● Shot 2: Close-up on the woman as she speaks about the trees turning yellow.
+● Shot 3: Close-up on the man as he whispers a response.
+● Shot 4: Medium shot showing both characters as the woman smiles.
+```
+
+P11 — Kling 4.0 Omni, diálogo com dois personagens referenciados (8 s; "both lines land as written") [LIDO-TERCEIRO, Luma] — https://lumalabs.ai/learning-center/articles/kling-4-complete-guide
+```
+Davicho turns toward Brennan. 
+Davicho, American English, slightly out of breath, dry understated delivery: 
+“Please tell me that wasn't your plan.”
+Brennan pauses before replying.
+Brennan, lower male voice, calm and completely serious: 
+“It was most of the plan.”
+Ambience: distant alarms, light wind, debris settling.
+SFX: small pieces of metal hitting the pavement.
+No background music.
+```
+
+P12 — Kling 4.0, image-to-video com @Image1 e lista do que preservar [LIDO-TERCEIRO, Luma] — https://lumalabs.ai/learning-center/articles/kling-4-complete-guide
+```
+@Image1 defines Brennan and the opening loading bay. Preserve his facial features, mustache, short dark hair at the sides, pale yellow oxford shirt, the roll-up door, and the direction of the red alarm light. He slowly turns toward screen-right after hearing the alarm behind him, pauses, then cautiously steps backward. The camera performs a subtle handheld push-in. Maintain the same character identity and wardrobe throughout.
+```
+
+P13 — Kling 4.0, text-to-video de suspense com áudio [LIDO-TERCEIRO, Luma] — https://lumalabs.ai/learning-center/articles/kling-4-complete-guide
+```
+Brennan, a night-shift guard with a thick mustache, stands alone at a warehouse loading dock at 2 AM. He hears a clank inside the bay and slowly turns toward the half-open roll-up door. Handheld medium close-up slowly pushes toward his face. Cold fluorescent tubes overhead contrast with the red rotating alarm light leaking under the door. Wet concrete reflects each sweep of red. A refrigeration unit hums behind him. Distant highway traffic. No background music.
+```
+
+**SEEDANCE**
+
+P14 — Seedance 2.0, curta de dormitório com diálogo em { } e @referências (assets: @Image 1 protagonista, @Image 2 cenário, @Video 1 câmera, @Audio 1 ambiente) [LIDO-OFICIAL] — https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md
+```
+Use the girl in @Image 1 as the main character, use @Image 2 as the dormitory scene style reference, and refer to the camera movement in @Video 1.
+Shot 1: At dusk, girl @Image 1 walks briskly to the dormitory entrance @Image 2. The camera follows steadily in a medium shot. Warm yellow sunlight spills into the hallway from the window. She pauses at the doorway, takes a deep breath, and looks slightly nervous.
+Shot 2: Girl @Image 1 pushes the door open and enters the dormitory. The camera cuts to an indoor medium shot. Her roommates look up at her while organizing their books. One of them smiles and asks {How did the exam go? Did you pass?}. The camera slowly cuts between half-body close-ups of several people.
+Shot 3: Girl @Image 1 first lowers her head with a dejected expression. The camera gives her a close-up. Then she raises her head, unable to hold back a smile, laughs out loud, and says {I was kidding}. Her roommates start chasing and play-fighting with her. The camera slowly pulls back and freezes on a wide shot of the dormitory filled with laughter.
+The entire video should have a high-definition cinematic documentary style, with warm tones and soft lighting. The character’s face remains stable without deformation; movements are natural and smooth, with no stutter or flicker. The ambient sound blends naturally with @Audio 1.
+```
+
+P15 — Seedance 2.0, confronto no penhasco (ação/atmosfera) [LIDO-OFICIAL] — https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md
+```
+Use the woman in red from @Image 1 as the female lead, use the woman in black from @Image 2 as the opponent, use the cliff and bamboo forest environment in @Image 3 as the scene reference, refer to the overall camera movement and action rhythm in @Video 1, and synchronize the background sound effects with @Audio 1.
+Shot 1: At dusk, the camera slowly pushes in from a side medium shot of woman in red @Image 1. She stands at the edge of the cliff and lifts a wine flask to drink. Her sleeves and robe hem sway gently in the mountain wind. The camera circles halfway around her, moving from the front to her back. In the distance, a figure in black is faintly visible in the bamboo forest.
+Shot 2: The camera zooms and fades into a long shot. From a drone perspective, it overlooks the entire cliff and bamboo forest. The two characters stand at opposite ends of the cliff. The mountain wind lifts their robe hems and dust, and the rhythm slightly accelerates with the drum beats.
+Shot 3: The camera cuts back to a ground-level close shot. The two slowly draw their swords and face off. Woman in red @Image 1 shifts from a careless expression to a cold gaze. Woman in black @Image 2 looks determined, and the sword tip trembles slightly. The camera steadily follows the two as they circle each other, finally freezing on a close-up of the instant before the two swords meet.
+The overall visual style should feel like a cinematic wuxia world in misty rain, with cool tones, low saturation, a film-grain texture, and rich light-and-shadow layers. The characters’ faces and body proportions remain stable without deformation. Movements are continuous and natural, not stiff, with no clipping or stutter.
+```
+
+P16 — Seedance 2.0, definir sujeitos por rótulo (perseguição) [LIDO-OFICIAL] — https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md
+```
+Define the tall man in Video 1 as police officer, and define the other short man as thief. The scene is set in a crowded daytime market, with bright sunlight, many fruit stalls, and dense pedestrian traffic, creating a lively street-market atmosphere. Thief runs forward in panic through the crowded market, while police officer follows closely behind at full speed. The two quickly weave through the stalls. A handheld camera rapidly tracks forward, with slight realistic camera shake, creating a tense chase atmosphere.
+```
+
+P17 — Seedance 2.5, drama realista em 6 planos com storyboard e @Image (personagens Li Tian e Li Qian) [LIDO-OFICIAL] — https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md
+```
+Visual Style: Domestic realistic short drama, shot on Arri Alexa Mini LF, 35 mm cinema lens, cinematic realistic lighting, indoor night scene with snow-falling night view outside the window, film grain, authentic skin texture, natural lifelike performance, subtle micro-expressions, real adult facial bone structure and facial features, no excessive beautification or skin smoothing.
+Asset Bindings: Storyboard @Image1, bedroom @Image2, Li Tian @Image3, Li Qian @Image4, book *Happy Times* @Image5.
+Shot 1: [Wide shot, locked-off camera, eye-level, rule-of-thirds composition] Room on a snowy winter night. In front of floor-to-ceiling windows, a man stands sideways with both hands in his pockets, gazing out at falling snow. A young girl stands beside him, watching the man quietly. Calm and restrained atmosphere. Snowflakes keep drifting against the glass window.
+Shot 2: [Medium shot, over-the-shoulder shot] The girl's back serves as foreground. The man turns his head and looks gently toward the girl. The girl bows her head slightly in silence. Snow keeps falling outside the window.
+Shot 3: [Medium close-up, diagonal composition] The man holds the book *Happy Times* and extends it slowly. The young girl raises her hands to receive the book.
+Shot 4: [Close-up on the girl's face, central composition] The girl clutches the book tight against her chest. Her eyes turn red, teardrops roll slowly down her cheeks with a sorrowful look.
+Shot 5: [Close-up on the man's face, oblique composition] The man wears a soft faint smile, gazing quietly at the tearful girl with melancholy in his eyes.
+Shot 6: [Wide shot, locked-off camera] The girl turns and walks slowly out of frame. Only the man remains standing alone by the window, hands in pockets, staring out into the blowing snow. The room feels empty and still.
+```
+
+P18 — Seedance 2.5, 9 planos em ~30 s com falas por plano (o bloco de mapeamento "Image 1…4", [Subject settings], [Overall style] e [Strictly exclude] precede esta lista na fonte) [LIDO-OFICIAL] — https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md
+```
+[Shot list] (9 shots, approximately 30 seconds)
+Shot 1 (0-3s): Extreme wide shot, ultra-low camera position close to the ground, looking upward, handheld camera slowly tilting downward. Refer to the grassland composition in Image 2. The dusk grassland feels vast and empty. Knee-high wild grass in the foreground sways out of focus, and warm golden lens flare sweeps across the frame.
+Shot 2 (3-6s): Medium front shot with a handheld camera. The robot supports the elderly woman.
+Shot 3 (6-10s): Facial close-up. The elderly woman looks reluctant to part. Dialogue (elderly woman): "Fly safe, my child. Come back to me."
+Shot 4 (10-14s): Extreme wide shot tilting upward. The rocket rises with a thick white smoke trail. Dialogue (elderly woman): "There he goes... there he goes."
+Shot 5 (14-18s): Extreme wide shot. The rocket explodes and breaks apart in midair. Dialogue (elderly woman): "No... no, no—"
+Shot 6 (18-22s): Extreme facial close-up. The elderly woman's pupils contract and tears fall. Dialogue (elderly woman): "...he was almost there."
+Shot 7 (22-25s): Close-up transitioning to a medium close-up. The elderly woman breaks down in tears. Dialogue (elderly woman): "Bring him back! Please—bring him back!"
+Shot 8 (25-28s): Ultra-low-angle, nearly vertical upward shot. The robot embraces the elderly woman, forming a protective dome around her. Dialogue (robot): "Don't look up. I've got you."
+Shot 9 (28-30s): Extreme wide rear shot. The two figures embrace tightly in silhouette. Dialogue (robot): "I'm still here. I'll stay... as long as you need."
+```
+
+P19 — Seedance 2.5, bloco de tempo com fala em { } e política de áudio sem música (trechos do exemplo "After optimization"/"Before optimization") [LIDO-OFICIAL] — https://docs.byteplus.com/docs/en/modelark/seedance-2-5-prompt-guide.md
+```
+Audio policy (applies to all shots): The soundtrack contains only the specified spoken dialogue plus faint natural night ambience at a low, constant level. Absolute silence otherwise. No music, BGM, score, instrumental, melody, soundtrack, synth, ambient pad, drone, swelling tone, crescendo, musical build, or stinger at any moment, especially during a reveal or when the camera looks up.
+```
+```
+(5s-10s) | 5s
+Visual: <Lina> is now dressed in a white short-sleeved top, light purple overalls, and beige canvas shoes. She slowly sits up and points at a particularly bright firefly in the grass. <Pip> lifts its head, its long ears drooping gently, and follows the direction of her finger with its shiny black eyes. Both remain on the blanket by the cabin porch. Use a low-angle medium close-up; the camera performs a restrained, steady, slow push-in toward their faces. Cool-toned moonlight outlines their silhouettes, while warm yellow window light gently illuminates <Lina>'s cheek and <Pip>'s fur. The green glow of fireflies flickers faintly in the foreground. The atmosphere is serene and intimate. Dialogue: <Lina> speaks in natural American English, using a young, soft, curious child's voice: {It's showing us the way.}
+```
+
+P20 — Seedance 2.0, diálogo de escritório com aspas e direção de entrega [LIDO-TERCEIRO, fal] — https://fal.ai/learn/tools/seedance-2-0-prompting-guide
+```
+Two coworkers stand at a glass office wall at dusk, the city switching its lights on behind them. The senior woman, arms crossed, says: "You ran that client call better than I would have." The younger man glances at the floor, then back up, and answers: "I nearly hung up twice." Play her line dry and a little proud, his quiet and worn out. Hold a two-shot through the exchange, then cut to a tight single on whoever is speaking, lips matched to each line. Low room tone underneath, the soft drone of an air vent, no score.
+```
+
+P21 — Seedance 2.0, narração em off com legenda sincronizada [LIDO-TERCEIRO, fal] — https://fal.ai/learn/tools/seedance-2-0-prompting-guide
+```
+A high aerial glides over a slot canyon as night gives way to first light, the stars thinning out while the far rim catches the earliest sun. A low, unhurried female voice narrates: "The river was carving this canyon long before anyone arrived to name it." Her line runs as a subtitle along the bottom edge, timed to the voice. Cinematic documentary grade, cool blue easing into amber as the sun clears the rock. Ambient sound: a thin high wind, the narration over it, a slow string swell beneath.
+```
+
+P22 — Seedance 2.0 (Higgsfield), comédia de horror em 6 planos / 15 s [LIDO-TERCEIRO, Higgsfield] — https://higgsfield.ai/blog/seedance-prompting-guide
+```
+Montage, multi-shot action Hollywood movie, don't use one camera angle or single cut, cinematic lighting, photorealistic, 35mm film quality, professional color grading, sharp focus, high detail texture, film grain, depth of field mastery, ARRI ALEXA aesthetic
+A pink-haired girl with glasses, cream top and jeans sits on the hood of a white pickup truck under a concrete overpass at dusk, casually eating a burger. A shallow river channel stretches behind her, power lines and distant bridges framing the golden sky. A pale zombie with wet dark hair, bruised eyes and a blood-stained white shirt sprints toward her from the shadows of the channel. The girl calmly sets down the burger, her body erupts into a massive pale tusked creature with elongated limbs and clawed hands, devours the zombie whole, then shrinks back to human form and picks up the burger. Handheld shake throughout, dark comedy pacing with horror undertones.
+Shot 1: Medium shot of the girl sitting cross-legged on the truck hood, chewing the burger lazily, golden dusk light catching her glasses and pink hair. Camera sways gently, ambient and calm.
+Shot 2: Wide shot of the concrete channel as the zombie bursts from the shadows under the bridge, sprinting with jerky unnatural strides across the dry riverbed toward the truck. Camera shakes tracking the approaching threat.
+Shot 3: Close-up on the girl's face as she notices the zombie, chewing slows, eyebrows rise with mild annoyance rather than fear. She sets the burger down on the hood beside her.
+Shot 4: Medium shot as the girl drops off the hood and her body violently expands and twists upward into the massive pale tusked creature, spine cracking, limbs stretching, jaws splitting open wide, towering over the truck. Camera jolts with each bone-snap of the transformation.
+Shot 5: Wide low-angle as the creature lunges forward and catches the charging zombie in its enormous clawed hand, lifts it off the ground and swallows it whole in one grotesque bite, jaw unhinging. Camera shudders with the impact.
+Shot 6: Medium shot as the creature rapidly shrinks back into the girl, standing calmly beside the truck. She hops back onto the hood, picks up the burger, takes another bite and keeps chewing as if nothing happened.
+Total: 15s / 6 shots / 16:9
+```
+
+**WAN**
+
+P23 — Wan 3.0/2.7/2.6, exemplo oficial multi-shot [LIDO-OFICIAL] — https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt
+```
+This story is a short play about giving up and regaining hope, told from a third-person perspective. 
+Shot 1 [0–3 s] A boy sits alone in a corner of a playground, looking down at a letter in his hand. He sighs softly, his eyes filled with confusion. 
+Shot 2 [4–6 s] Hard cut transition, fixed camera position, focusing on the boy's eyes, which are glistening with tears, showing loss and helplessness. 
+Shot 3 [7–10 s] Hard cut transition, the scene changes to a simple classroom. A girl with a gentle and firm gaze, dressed in plain clothes, walks over to the boy with a warm and determined smile to comfort him.
+```
+
+P24 — Wan (gerado com Wan 2.5 Preview), conversa a dois à mesa [LIDO-OFICIAL] — https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt
+```
+Group conversation,warm colors, daylight from large window, soft lighting, medium shot, center composition. A vintage wood-paneled dining room features dark wooden walls and a large window revealing lush green plants outside. Sunlight streams in through the window, casting gentle side lighting across the scene. The dining table is laden with roasted ham, fresh bread, grapes, silver cutlery, and a gleaming tea pot. A Caucasian man on the left wears a dark suit with a white shirt and black vest, his expression serious and focused as he speaks deliberately, forming clear lip movements. Across from him, a Caucasian woman with short brown hair sits in a dark dress adorned with delicate floral patterns, her calm face tinged with melancholy, eyes slightly downcast in quiet contemplation. Their hands rest lightly on the table, unmoving. The man speaks in a low tone: "We can't keep pretending everything is unchanged." The woman exhales softly, then murmurs, "But what if forgetting hurts more than remembering?"
+```
+
+P25 — Wan (Wan 2.5 Preview), sussurro com timbre e ambiente [LIDO-OFICIAL] — https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt
+```
+Moonlight, soft lighting, side lighting, medium close-up shot, center composition. Inside a cozy children's bedroom, pale silver moonlight streams through the window, casting gentle shadows across the wooden floor. A young Caucasian girl, around 6 years old, sits curled up against a fluffy pillow, wearing a pastel pink pajama set with tiny star patterns. She tightly embraces an oversized brown teddy bear, her small face buried momentarily in its soft fur before she pulls back slightly to whisper with innocent tenderness: "Don't be afraid, I'll protect you." Her wide eyes glisten faintly in the dim light, filled with sincerity and quiet courage. The camera holds steady at eye level, capturing the delicate movement of her lips as she speaks again, voice barely above a breath: "I'm here." Faint ambient sounds of a creaking house and distant crickets fill the silence,while a soft wind rustles the sheer curtains near the window.
+```
+
+P26 — Wan 2.6 referência-para-vídeo com character1/character2 e fala; e exemplo Wan 3.0/2.7 com Image/Video [LIDO-OFICIAL] — https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt
+```
+This is a whimsical fairytale scene. character1 jumps and plays on the grass. character2 plays piano under a nearby apple tree. An apple falls on character2's head. character1 points at character2 and says happily, "You're going to become a scientist!".
+```
+```
+Video 2 holds Image 3 while playing a soothing American folk song in a café. Video 1 smiles at Video 2.
+```
+Também da mesma página, exemplo curto de voz: `A man is doing a stand-up comedy routine. He says, "Study hard and make progress every day," in a relaxed tone, at a moderate speed, with a clear voice, in American English.` e de plano com luz de fogo (Wan 2.2): `Firelight, over-the-shoulder shot. A man in a white shirt and brown vest stands in front of a fireplace, looking at a person to the right of the camera.`
+
+**MINIMAX H3** (a fal avisa que a maioria é trecho, não o prompt inteiro)
+
+P27 — H3, confronto familiar vertical 9:16 (microdrama) e teaser de romance vampiresco [LIDO-TERCEIRO, fal] — https://fal.ai/learn/devs/minimax-hailuo-3-prompting-guide-44-video-examples-fal
+```
+A 9:16 vertical family-confrontation scene with grounded live-action performances, set in a Chinese family home or small restaurant. Use warm interior light, red decorations and calligraphy in the background, shallow depth of field, intense emotion, and tight pacing.
+Performance: natural short-form drama, never theatrical. Qin Haoxuan argues back with anger, hurt, and urgency. The older woman questions him in a sharp, forceful, relentless tone. Build the confrontation steadily.
+Shoot mainly in medium-close shots with frequent shot/reverse-shot cutting. Keep the setting lived-in and realistic. No sci-fi, period costume, or animation styling. Do not show subtitles, added text, platform watermarks, or stickers.
+```
+```
+Create a 15-second, 9:16 live-action vampire-romance teaser for an international short-drama audience. Use Image 1 for the leads’ appearance and Image 2 for the setting. Preserve both identities throughout and maintain premium live-action production value.
+Story: an innocent human woman strays into a forbidden wing of an old castle and awakens a sleeping vampire noble. He senses that she carries a trace of an ancient war, which sparks dangerous fascination and a possessive need for control. She fears him but refuses to submit completely and pushes back against his dominance.
+Style: ReelShort / DramaBox vampire romance—darkly romantic, fate-bound, oppressive, and charged with dangerous attraction, with a strong hook and a high-impact turn. Keep it polished, restrained, and tightly paced like the opening 15 seconds of a breakout series. No gore, cheap horror, Halloween styling, or modern street aesthetic.
+Compose for TikTok / ReelShort / DramaBox. Favor medium-close shots, close-ups, and extreme close-ups that emphasize faces, eye contact, pressure, and relationship tension.
+```
+Prompts curtos de voz do mesmo guia: `The character says: “Follow the wind, live free. Leave worries behind, enjoy the moment.” Match the voice in Audio 1.` e `In Video 1, replace the woman’s line—“There’s no way we can be together. It’s not that I don’t love you; we simply can’t make it to the end.”—with the line from Audio 1: “Please don’t go. This time, let’s not let each other go.” Adjust the performance subtly to match the new dialogue.`
+
+**Templates reutilizáveis (verbatim, com campos entre colchetes)**
+- Kling 4.0, cena de diálogo [LIDO-TERCEIRO, Luma] — https://lumalabs.ai/learning-center/articles/kling-4-complete-guide
+```
+CHARACTERS
+@Image1 defines [CHARACTER A].
+@Image2 defines [CHARACTER B].
+ACTION
+[Describe physical performance.]
+DIALOGUE
+[Character A], [VOICE / DELIVERY]:“[EXACT LINE]”
+[Character B], [VOICE / DELIVERY]:“[EXACT LINE]”
+AMBIENCE
+[ENVIRONMENTAL AUDIO]
+SFX
+[SOUND EFFECTS]
+MUSIC
+[MUSIC DESCRIPTION / NO BACKGROUND MUSIC]
+```
+- Kling 4.0, consistência de dois personagens [LIDO-TERCEIRO, Luma] — mesma URL
+```
+@Image1 defines [CHARACTER A]. Preserve [IDENTITY DETAILS].
+@Image2 defines [CHARACTER B]. Preserve [IDENTITY DETAILS].
+Exactly [NUMBER] characters appear throughout the sequence.
+[CHARACTER A] [ACTION].
+[CHARACTER B] [ACTION].
+Maintain their individual identities, clothing, body proportions, and positions. Do not interchange their appearances.
+```
+- Seedance 2.0, restrição anti-duplicata [LIDO-OFICIAL] — https://docs.byteplus.com/docs/en/modelark/seedance-2-0-prompt-guide.md
+```
+Throughout the video, characters with completely identical appearance, clothing, and accessories are prohibited. Do not generate duplicate avatars or a twin effect. Keep only a single corresponding character in the same frame, and do not reproduce repeated copies of characters
+```
 
 ### Inferences
-- Os fragmentos mostram um padrão estável o bastante para o manual ensinar a "gramática" (rótulo de plano + tempo + enquadramento + ação + [Falante: papel, tom] + linha de continuidade), mesmo sem prompts longos verbatim.
+- Três "dialetos" de diálogo emergem: (a) Kling/Wan: `[Rótulo, tom]: “fala”` com ação antes; (b) Seedance: fala dentro do plano com `{fala}` ou `Dialogue (quem): "fala"`, idioma declarado; (c) prosa com aspas (fal/Seedance, Grok). Um manual pode ensinar os três com as mesmas falas.
+- Os exemplos oficiais de drama mantêm cada plano com uma ação e no máximo uma fala curta; nenhum exemplo oficial põe mais de uma troca de falas por plano.
 
 ### Gaps
-- Meta de 10–20 prompts completos verbatim NÃO atingida: acesso às páginas bloqueado nesta sessão. Para completar, é preciso liberar no ambiente os domínios kling.ai, docs.byteplus.com, www.alibabacloud.com, fal.ai, blog.fal.ai, lumalabs.ai, lumaai-help.freshdesk.com, higgsfield.ai, github.com (ou raw.githubusercontent.com) e copiar dos índices acima.
-- Prompts originais em chinês (Jimeng/Volcengine/Kling CN) não recuperados.
-- Reddit (r/aivideo, r/StableDiffusion, r/KlingAI_Videos): a busca não retornou threads.
+- Nenhum prompt verbatim em português; nenhum prompt original em chinês com tradução (as versões chinesas dos guias não foram obtidas: zh-CN do BytePlus sem conteúdo extraível, Volcengine 404). O exemplo oficial de keyframes do Seedance 2.5 contém só texto de tela em chinês ("江湖风云", "武功秘籍", "今日闯江湖!").
+- Reddit e fóruns de criadores não consultados (403 / busca indisponível).
+- Nenhum prompt verbatim completo para Luma Ray 3.2, Pika 2.5, Grok Imagine ou LTX-2.5 focado em drama.
+- P6 usa personagem protegido (Joker) no original da fal; trocar por personagem próprio em produção.
