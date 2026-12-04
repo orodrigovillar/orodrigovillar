@@ -239,7 +239,7 @@ As fontes lidas recomendam rotear por tipo de plano. Seedance (2.0/2.5) é apont
 ## 6. Prompts de exemplo verbatim para drama/cinema
 
 ### Takeaway
-Abaixo, 27 prompts copiados integralmente das páginas lidas (10 de fontes oficiais Kling/ByteDance/Alibaba, o restante de fal, Luma e Higgsfield), incluindo multi-shot com diálogo e uso de @referência. Nenhum está em português; os de diálogo servem de molde para trocar as falas.
+Abaixo, 30 entradas numeradas de prompts copiados das páginas lidas (14 de fontes oficiais Kling/ByteDance/Alibaba; o restante de fal, Luma, Higgsfield, deAPI e uma coleção comunitária no GitHub), incluindo multi-shot com diálogo, uso de @referência e um original em chinês com tradução. Nenhum está em português; os de diálogo servem de molde para trocar as falas.
 
 ### Cited Findings
 
@@ -515,6 +515,62 @@ Compose for TikTok / ReelShort / DramaBox. Favor medium-close shots, close-ups, 
 ```
 Prompts curtos de voz do mesmo guia: `The character says: “Follow the wind, live free. Leave worries behind, enjoy the moment.” Match the voice in Audio 1.` e `In Video 1, replace the woman’s line—“There’s no way we can be together. It’s not that I don’t love you; we simply can’t make it to the end.”—with the line from Audio 1: “Please don’t go. This time, let’s not let each other go.” Adjust the performance subtly to match the new dialogue.`
 
+**COMUNIDADE (GitHub) e LTX-2.5 — acrescentados na 3ª rodada**
+
+P28 — Seedance 2.0, microdrama "herdeira verdadeira vs. falsa" (豪门恩怨), 3 cenas com fala [LIDO-TERCEIRO, coleção comunitária no GitHub, que credita SuperMaker AI; estilo descrito como viral no X no início de 2026; usa timestamps, que o guia oficial do 2.0 considera instáveis] — https://github.com/makesupday/Awesome-Seedance-2.0-Prompt-and-Examples
+```
+Style: High society, true vs. fake heiress trope, extreme plot twists,
+haute couture gowns, glamorous domineering sister vibe (豪门恩怨)
+
+Characters:
+- True heiress: Flaming red lips, black swan evening gown, commanding presence
+- Fake heiress: Innocent white flower look, pitiful tears
+
+Scene 1 (0:00-0:05): Luxurious banquet setting. Fake heiress deliberately
+breaks an antique vase and cries pitifully while guests whisper.
+[Dialogue: "Sister, I know you hate me for taking your place, but this
+was Grandma's heirloom!"]
+
+Scene 2 (0:05-0:10): True heiress smirks coldly, pulls DNA test document,
+slaps it across fake's face. Papers scatter dramatically.
+[Dialogue: "Had enough acting, you bastard?"]
+
+Scene 3 (0:10-0:15): Guests gasp. True heiress walks to throne, removes
+crown from fake, places it on herself.
+[Dialogue: "This is my house. Get out."]
+
+Camera: Dramatic slow motion, quick cuts on reactions, face close-ups
+Audio: Dramatic music swells, gasps, paper rustling
+```
+
+P29 — Seedance 2.0, prompt ORIGINAL EM CHINÊS (wuxia) [LIDO-TERCEIRO, mesma coleção GitHub, que credita reportagem da PetaPixel] — https://github.com/makesupday/Awesome-Seedance-2.0-Prompt-and-Examples
+```
+武侠风格，一名剑客在竹林中与敌人对峙。
+
+角色：白衣剑客，长发飘逸，手持古剑
+场景：月光下的竹林，薄雾缭绕
+
+动作序列：
+- 剑客抽剑，剑光一闪
+- 快速移动，身影如鬼魅
+- 剑招凌厉，竹叶纷飞
+- 定格pose，衣袂飘飘
+
+Camera: 360度环绕镜头，慢动作特写
+Style: 古装武侠，电影质感
+Audio: 剑鸣声，竹叶沙沙，BGM配乐
+Duration: 15 seconds
+```
+Tradução (do pesquisador): "Estilo wuxia; um espadachim enfrenta um inimigo num bambuzal. / Personagem: espadachim de branco, cabelo longo esvoaçante, espada antiga na mão. Cenário: bambuzal sob o luar, envolto em névoa fina. / Sequência de ação: — o espadachim saca a espada, um clarão da lâmina; — movimento rápido, a silhueta como um fantasma; — golpes cortantes, folhas de bambu voando; — pose congelada, as vestes esvoaçando. / Câmera: plano orbital de 360 graus, close em câmera lenta. Estilo: wuxia de época, textura de cinema. Áudio: zunido da espada, farfalhar do bambu, trilha de fundo. Duração: 15 segundos."
+
+P30 — LTX-2.5, dois planos com corte seco e uma fala (cortes escritos em prosa) [LIDO-TERCEIRO, deAPI, 4/set/2026] — https://deapi.ai/blog/ltx-2-5-prompting-guide-multi-shot-scenes-native-audio-and-prompts-that-actually-cut
+```
+Rain bursts across neon-slicked asphalt in a tight low-angle shot, red and cyan bleeding over the wet surface. A paper umbrella lowers into the top of the frame and a pair of white sneakers steps to the kerb, the hem of a translucent plastic raincoat swinging with the step. Rain hisses on the pavement and a low synth drone hums beneath distant traffic. A hard cut transitions to a medium close-up of the woman under that same paper umbrella, tilted back now to clear her face, neon catching in her eyes as she looks off-frame left; the synth continues across the cut and the rain softens behind her. She says quietly in English, “You came.” She lowers the umbrella and holds still as steam drifts past her shoulder and a train rumbles overhead.
+```
+Regras LTX-2.5 lidas na mesma página [LIDO-TERCEIRO]: "Shot lists, numbered beats and screenplay sluglines get ignored unless you also describe the cut in sentences."; em cada corte: nomear a transição ("A hard cut transitions to…"), restabelecer o plano, reutilizar a mesma etiqueta visual do personagem, dizer o que o som faz; "Two to four shots per generation works best… Each shot needs roughly three seconds to establish itself"; "Dialogue goes in quotation marks with the language named."; "budget roughly two and a half spoken words per second and leave a beat of silence at each end"; pôr a fala no meio do último plano, não no fim ("Whatever you put in the last second tends to arrive half-finished"); apresentar o rosto só em plano próximo; "quote them exactly, in the native script of the language, and name the language."
+
+Wan 2.2 local [LIDO-TERCEIRO, fórum Hugging Face — confirma o item que estava como BUSCA] — https://discuss.huggingface.co/t/how-to-get-the-most-out-of-prompts-for-wan-models/170354 : "If CFG=1, classic negative prompts are effectively disabled"; exemplo de plano travado: “static camera, eye-level, medium shot of both people from the waist up”.
+
 **Templates reutilizáveis (verbatim, com campos entre colchetes)**
 - Kling 4.0, cena de diálogo [LIDO-TERCEIRO, Luma] — https://lumalabs.ai/learning-center/articles/kling-4-complete-guide
 ```
@@ -552,7 +608,9 @@ Throughout the video, characters with completely identical appearance, clothing,
 - Os exemplos oficiais de drama mantêm cada plano com uma ação e no máximo uma fala curta; nenhum exemplo oficial põe mais de uma troca de falas por plano.
 
 ### Gaps
-- Nenhum prompt verbatim em português; nenhum prompt original em chinês com tradução (as versões chinesas dos guias não foram obtidas: zh-CN do BytePlus sem conteúdo extraível, Volcengine 404). O exemplo oficial de keyframes do Seedance 2.5 contém só texto de tela em chinês ("江湖风云", "武功秘籍", "今日闯江湖!").
+- Nenhum prompt verbatim em português. Só um prompt original em chinês foi obtido (P29, de coleção comunitária); as versões chinesas dos guias oficiais não foram obtidas (zh-CN do BytePlus sem conteúdo extraível, Volcengine 404). O exemplo oficial de keyframes do Seedance 2.5 contém só texto de tela em chinês ("江湖风云", "武功秘籍", "今日闯江湖!").
+- A coleção GitHub de Seedance 2.0 repete alegações não oficiais ("phoneme-level lip-sync in 8+ languages", "Native 2K resolution (2048×1080)"); não constam nos guias oficiais lidos.
+- Nota de método: antes da correção do coordenador, fiz algumas consultas a Bing e DuckDuckGo por URL; devolveram lixo ou captcha e nenhum resultado delas foi usado ou citado neste arquivo.
 - Reddit e fóruns de criadores não consultados (403 / busca indisponível).
 - Nenhum prompt verbatim completo para Luma Ray 3.2, Pika 2.5, Grok Imagine ou LTX-2.5 focado em drama.
 - P6 usa personagem protegido (Joker) no original da fal; trocar por personagem próprio em produção.
