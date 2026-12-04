@@ -8,7 +8,7 @@
 
 ---
 
-## Q0.## Q0. Which model versions are current in December 2026?
+## Q0. Which model versions are current in December 2026?
 
 ### Takeaway
 Verified on vendor pages: Google's current image line is Nano Banana 2.1 (workhorse) plus Nano Banana Pro; Midjourney's default is V8.2 with a new Edit Model that replaces Omni Reference and Character Reference; Black Forest Labs has moved on to FLUX 3 / FLUX 3.1 Image (FLUX.2 and Kontext are previous generation); OpenAI's API guide names gpt-image-2.5 (Sunburst/Flare) and says models before gpt-image-2 are shut down; and Veo 3.1 Preview was shut down in the Gemini API on October 22, 2026 in favour of Gemini Omni Flash.
@@ -35,42 +35,43 @@ Verified on vendor pages: Google's current image line is Nano Banana 2.1 (workho
 
 ---
 
-## Q1.## Q1. Best-practice pipeline for keeping a character identical across 50+ shots. What do professionals actually do?
+## Q1. Best-practice pipeline for keeping a character identical across 50+ shots. What do professionals actually do?
 
 ### Takeaway
-The consistent pattern across sources is "separate identity from motion": lock each asset (character, wardrobe, location, look) as still reference images first, generate every shot's keyframe from those references in an image model, and only then animate with image-to-video. Evidence that any one method (sheet vs. LoRA vs. video-side references) wins over 50+ shots is weak; sources explicitly say long-form continuity still needs manual curation.
+The pattern every source I read agrees on is "lock assets as stills, then make a fresh keyframe per shot": build a character sheet, generate each shot's start frame in an image model from the sheet plus a storyboard or location reference, generate several variants, then animate with image-to-video and upscale. I found no published side-by-side test of reference sheet versus LoRA; the only practitioner statement is a forum answer saying to use both (LoRA for face and hair, sheet for wardrobe and look).
 
 ### Cited Findings
-- [SEARCH-SUMMARY] Curious Refuge's pro-film guide: build a character sheet with front, side and back views plus a close-up for emotional beats; use the character sheet **and** the storyboard frame as references when turning storyboards into cinematic images; "Generate multiple variations every single time." — [Curious Refuge: How to Create a Professional AI Film](https://curiousrefuge.com/blog/how-to-create-an-ai-film)
-- [SEARCH-SUMMARY] Curious Refuge's Nano Banana 2 tests: consistency "is not perfect yet", especially in multi-character scenes; wide shots suffer "crowd soup" (small faces distort); their review says the model supports up to five consistent characters in one image. — [Curious Refuge: 11 tests](https://curiousrefuge.com/blog/11-nano-banana-2-tests), [Curious Refuge review](https://curiousrefuge.com/blog/nano-banana-2-ai-image-generator-review)
-- [SEARCH-SUMMARY] "The key breakthrough is separating identity creation from motion creation"; no single model is best for every scene. — [dev.to/genra_ai](https://dev.to/genra_ai/ai-video-character-consistency-keep-the-same-face-across-every-scene-5fb7)
-- [SEARCH-SUMMARY] Leonardo's guide: "the most reliable way to achieve consistency with Nano Banana is to build a 360-degree character sheet." — [Leonardo.ai](https://www.leonardo.ai/news/nano-banana-prompt-guide)
-- [SEARCH-SUMMARY] Higgsfield help: start with 1 to 2 references; "If something is off, change the prompt or the reference, not both at once." — [Higgsfield help center](https://higgsfield.ai/creator-hub/help-center/ai-models/how-do-i-use-nano-banana-pro)
-- [SEARCH-SUMMARY] invideo (vendor claims): multi-angle sheets attached to every generation; "four-options" asset locking (generate four variants per asset, lock the best); claims ~5 generations and about $9.78 to lock one character. Vendor marketing, unverified. — [invideo blog](https://invideo.io/blog/ai-character-consistency/), [invideo FAQ](https://invideo.io/faq/what-is-the-four-options-asset-locking-workflow-and-how/)
-- [SEARCH-SUMMARY] CapCut: early 2026 improved recurring-character consistency in short controlled shots, but long-form continuity still requires careful reference assets and editing. — [CapCut](https://www.capcut.com/create/ai-character-consistency-long-form-video-early-2026)
-- [SEARCH-SUMMARY] An open Hugging Face forum thread asks whether to lock the character in the first frame and let the video model carry it, or regenerate keyframes per shot, LoRA vs. references vs. both; it is a proposed comparison, not a tested result. — [HF forum](https://discuss.huggingface.co/t/keeping-a-character-consistent-across-a-multi-episode-series-once-images-go-to-video-lora-reference-images-or-both/191085)
-- [FETCHED] OpenAI's cookbook formalises the same idea as a two-step "character anchor" workflow: (1) generate an anchor image that locks appearance, proportions, outfit and tone on a plain background; (2) feed the anchor back through the edit endpoint with a "Character Consistency" block and "Do not redesign the character". It also says to "repeat the preserve list on each iteration to reduce drift". — [OpenAI Cookbook](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb)
-- [FETCHED] A community "product reference sheet" prompt uses the phrase "The entire sheet must function as a visual continuity bible for AI image/video production", showing the same asset-lock approach applied to props/products. — [GitHub: YouMind-OpenLab/awesome-nano-banana-pro-prompts, No. 31](https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts)
-- [SEARCH-SUMMARY] LoRA option: BFL's FLUX.2 [klein] training docs give 20-40 images as the optimal dataset range (style example) and "Character LoRAs (10-15 images): 800-1200 steps" (the latter line from a secondary copy); use 1024px+ images, mix close-ups and full scenes. — [BFL docs](https://docs.bfl.ai/flux_2/flux2_klein_training), [BFL example](https://docs.bfl.ai/flux_2/flux2_klein_training_example)
-- [SEARCH-SUMMARY] Ostris AI Toolkit guide: FLUX.2 "already does multi-reference character editing without LoRA, so you usually train a LoRA when you want to avoid uploading references repeatedly." — [RunComfy AI Toolkit guide](https://www.runcomfy.com/trainer/ai-toolkit/flux-2-dev-lora-training)
-- [SEARCH-SUMMARY] A Floyo workflow uses Qwen Image Edit 2511 to generate a 60-image character dataset from one image/sheet (i.e. the sheet becomes LoRA training data); training on video clips takes "many hours or even days" versus 1-2 hours for images. — [floyo.ai](https://floyo.ai/de/use-cases/lora-training/wan)
+- [FETCHED] Curious Refuge's 10-step professional workflow (Tyler Smith, "Apr 14", 2026 by context): idea, logline, script, mood board, then "5. Create Your Characters. Consistency is the biggest hurdle in AI filmmaking. To beat it, create a Character Sheet including a front, side, and back views, and a close-up for emotional beats. Using specific models like Midjourney or Nano Banana helps keep your hero looking the same from shot to shot." Then shot list and storyboard ("Even basic sketches help you maintain continuity and avoid that \"random AI look.\""), then "7. Turn Storyboards Into Cinematic Images ... Use your character sheet and storyboard image as references for the AI. Generate multiple variations every single time", then "8. Generate Video Clips With AI ... Upload your starting frame. Add motion prompts ... there is no “perfect” AI video tool ... expect to jump between them", "9. Upscale the Individual Videos ... Use a tool like Topaz to convert your work to 4K", "10. Edit" in Premiere or Resolve, bonus: add a small amount of film grain in the edit. Their demo is a 3-shot sequence, not a 50-shot film. — [Curious Refuge: How to Create a Professional AI Film](https://curiousrefuge.com/blog/how-to-create-an-ai-film)
+- [FETCHED] Curious Refuge's Nano Banana 2 tests (Tyler Smith, "Mar 5"): strong realism in close-ups (macro eye test "indistinguishable from a real photograph"); wide crowd shots still fail when zoomed ("spaghetti limbs ... you’ll still need to rely on upscalers or post-production fixes"); stylised frames can look "too perfect", so add grain and imperfection in the edit. They run the model through Freepik. — [Curious Refuge: 11 tests](https://curiousrefuge.com/blog/11-nano-banana-2-tests)
+- [FETCHED] Practitioner answer on the Hugging Face forum (user nootxlm, Oct 27, 2026) to "LoRA, reference images, or both?" for a multi-episode series: "Use both, for different jobs: a small LoRA per character is what holds identity — face and hair — across episodes, while a locked reference sheet (same outfit, same style frames) holds clothing and look ... For each new shot, generate a fresh keyframe from the LoRA plus that sheet and let the video model animate it, instead of asking one first frame to carry identity across cuts — and when a shot continues straight from the last one, start it from the previous clip’s final frame ... pull the middle frame of each finished clip and compare face and outfit against the sheet — a shot that drifts there will drift on screen, and re-rolling just its keyframe costs a fraction of re-rolling the whole clip." One forum post, no evidence attached. — [HF forum thread](https://discuss.huggingface.co/t/keeping-a-character-consistent-across-a-multi-episode-series-once-images-go-to-video-lora-reference-images-or-both/191085)
+- [FETCHED] Same thread: a proposed (explicitly untested, AI-agent-written) evaluation protocol: compare reference-only, LoRA-only and both on the same short shot list (front view, profile, head turn, brief occlusion); score the still separately from the clip; score face, clothing and style separately. The original poster notes identity and style "drift separately". — [HF forum thread](https://discuss.huggingface.co/t/keeping-a-character-consistent-across-a-multi-episode-series-once-images-go-to-video-lora-reference-images-or-both/191085)
+- [FETCHED] Sheet-to-video workflow reported on pixelsham (April 18, 2026, quoting LinkedIn posts): build the character sheet in Nano Banana, then "Load that sheet into Seedance 2.0 as your reference image. Seedance reads the sheet and pulls your character from it." A second quoted creator comps character, environment and style together in Midjourney first, then builds the sheet in GPT Image 2.0: "how much consistency you can get from a single well-defined character board when the visual language, wardrobe, and environment are established upfront." — [pixelsham](https://www.pixelsham.com/2026/04/18/creating-a-character-sheet-for-ai-videos-using-nano-banana/)
+- [FETCHED] Named creator workflow (Ciguleva, Substack): Midjourney for the source character and "vibe" (multiple `--sref` codes plus `--profile`), then Nano Banana for angles: upload the Midjourney image, prompt "woman, full body shot", pick one, then swap it in as the new reference and prompt details ("woman, different angle, macro, hands"), then add reusable objects (a chair) for later shots. Written for the original Nano Banana (2025), so older, but the hand-off pattern is unchanged. — [ciguleva.substack.com](https://ciguleva.substack.com/p/step-by-step-guide-consistent-characters)
+- [FETCHED] Runway's official guidance for consistent characters: start from a reference with "Natural, even lighting", "Moderate quality", "Neutral subject expression" (a "blank canvas"); save and tag it; "For complex changes with more control, iterate elements individually, and use the resulting images as new references"; when a base image already contains a person, "cover the existing face with a black box in a photo editor before uploading" to stop identities mixing. — [Runway help: Gen-4 Image References](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References)
+- [FETCHED] Google's official method for a 360 view: "iteratively prompting for different angles. For best results, include previously generated images in subsequent prompts to maintain consistency. For complex poses, include a reference image of the selected pose." — [ai.google.dev image generation](https://ai.google.dev/gemini-api/docs/image-generation)
+- [FETCHED] OpenAI's two-step "character anchor" workflow and its rule to "repeat the preserve list on each iteration to reduce drift" (written for the now shut-down gpt-image-1.5; principle unchanged). OpenAI's current guide still lists as a limitation: "the model may occasionally struggle to maintain visual consistency for recurring characters or brand elements across multiple generations." — [OpenAI Cookbook](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb), [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation)
+- [FETCHED] Google's own caveat for Nano Banana Pro: "Character features: While usually reliable, character consistency across edits may vary." — [blog.google](https://blog.google/products/gemini/prompting-tips-nano-banana-pro/)
+- [FETCHED] BFL (FLUX.2): keep the text description identical in every prompt: "Notice how Diffusion Man's description stays detailed and consistent across panels—brown skin tone, short natural fade haircut, gradient bodysuit ... " — [BFL FLUX.2 prompting guide](https://docs.bfl.ai/guides/prompting_guide_flux2.md)
+- [FETCHED] LoRA option, official BFL FLUX.2 [klein] training page: LoRA is for "style transfer and character consistency"; use "high-resolution images (1024px or higher)", consistent quality, descriptive captions with a trigger word; "Style LoRAs: 1500-2500 steps", "Character LoRAs: 1500-3000 steps". **Correction:** the first-pass figure "Character LoRAs (10-15 images): 800-1200 steps" is not on the page I read and should not be used. — [BFL klein training](https://docs.bfl.ai/flux_2/flux2_klein_training.md)
+- [SEARCH-SUMMARY] Ostris AI Toolkit guide: FLUX.2 "already does multi-reference character editing without LoRA, so you usually train a LoRA when you want to avoid uploading references repeatedly." A Floyo workflow generates a 60-image LoRA dataset from one sheet with Qwen Image Edit. — [RunComfy](https://www.runcomfy.com/trainer/ai-toolkit/flux-2-dev-lora-training), [floyo.ai](https://floyo.ai/de/use-cases/lora-training/wan)
+- [SEARCH-SUMMARY] invideo (vendor claims, unverified): "four-options" asset locking and about $9.78 per locked character. — [invideo blog](https://invideo.io/blog/ai-character-consistency/)
 
 ### Inferences
 - Synthesised pipeline for 50+ shots (my assembly of the sources above, not one source's published workflow):
-  1. Write a text "bible" per character (fixed descriptors: age, face, hair, wardrobe with materials, signature prop) and reuse it verbatim in every prompt.
-  2. Generate one hero portrait, then a turnaround sheet (front / 3/4 / side / back), a face close-up set and an expression sheet from it. Treat the front view as master.
-  3. Do the same for wardrobe changes, key props and each location (empty "plate" plus reverse angle).
-  4. Lock a look reference (one graded still, or a style code) and a fixed style sentence (camera, lens, stock, grade).
-  5. For each shot, generate the keyframe in an image model from: character ref(s) + location plate + look ref + shot description. Generate several variants, pick one.
-  6. Animate the chosen keyframe with image-to-video (first frame, or first+last frame); add video-side references (Veo ingredients, Kling Elements, etc.) only as reinforcement.
-  7. Upscale/finish last.
-- Always re-reference the original master sheet, not the previous shot's output, to avoid compounding drift. This is implied by OpenAI's "re-specify critical details if they start to drift" and Higgsfield's "change one thing at a time", but no source I read states it as a tested rule.
-- A LoRA is worth it mainly for open-weight pipelines (FLUX.2, Wan, Qwen) or when the same character must appear in hundreds of images without attaching references; for closed models the reference-sheet route is the default.
+  1. Text bible per character (fixed descriptors), reused verbatim in every prompt (BFL, OpenAI).
+  2. Hero portrait with neutral expression and even light (Runway), then turnaround sheet, head angles, expression sheet, detail close-ups (Curious Refuge, pixelsham).
+  3. Same for wardrobe variants, props and each location; one graded look reference or `--sref` code.
+  4. Per shot: fresh keyframe from sheet + storyboard/location reference + look reference; generate several, pick one (Curious Refuge, HF answer).
+  5. Animate from that keyframe; for a continuous action start from the previous clip's last frame (HF answer).
+  6. QC: compare a mid-clip frame (and end frame) against the sheet; re-roll the keyframe, not the clip (HF thread).
+  7. Fix, upscale, then edit/grade, grain last (see Q5).
+- Always go back to the master sheet as reference rather than chaining from the last output, except for direct continuations. Google's 360 guidance ("include previously generated images") and Runway's ("use the resulting images as new references") both chain, so chaining is acceptable for building the sheet itself; the drift risk applies to long shot sequences. This distinction is my reading, not a tested rule.
+- LoRA is the open-weights route to identity when references cannot be attached on every call; closed tools substitute saved characters (Runway tagged References, Kling Elements, Ideogram Characters).
 
 ### Gaps
-- No first-hand, named professional case study (e.g. a specific studio's 50+ shot workflow with failure rates) was reachable. The Curious Refuge items are search summaries of their blog.
-- No independent benchmark comparing sheet-only vs. LoRA vs. video-side references over a long sequence was found; the HF thread shows the question is still open.
-- Reddit (r/aivideo, r/midjourney, r/StableDiffusion) could not be searched/fetched in this session.
+- No named professional's 50+ shot case study with failure rates was found; Curious Refuge's published demo is three shots.
+- No side-by-side test of reference sheet versus LoRA exists in what I could read. The HF thread contains only an untested protocol and one practitioner opinion.
+- Reddit could not be read (it refuses automated fetches), so community reports there are missing.
 
 ---
 
@@ -154,8 +155,45 @@ E) ONE Master Contact Sheet Image (All KFs in one grid)
 </final output format>
 ```
 
-- [SEARCH-SUMMARY] A second, simpler variant ("3×3 cinematic storyboard contact sheet from one input image", YouMind prompt id 724) structures the grid by rows: row 1 establishing/extreme long shot with the subject small in a vast environment, middle rows medium and close-up framings, bottom row macro details / low angle / high angle; requires the same person/object, clothing and lighting in all 9 panels and bans text, symbols, signage, watermarks and numbers. I could not fetch the exact text. — [youmind.com prompt 724](https://youmind.com/prompts/33-cinematic-storyboard-contact-sheet-from-one-input-image-724)
-- [SEARCH-SUMMARY] Extracting a frame: ComfyUI's official "3x3 Contact Sheet" workflow lets you pick a frame from the grid and "recreate it as a standalone high-quality image while maintaining character and outfit consistency" (a Select Image group targets one cell for re-generation). — [comfy.org workflow](https://comfy.org/workflows/6c3fa01b5d73-6c3fa01b5d73/)
+- [FETCHED] Second, simpler variant: fixed shot-size ladder in a 3x3 grid, for Nano Banana Pro. Author @松果先森 (YouMind prompt library, published Nov 29, 2025, original language Chinese; page shows 3.8K likes, 1.3M views, 4.2K bookmarks). This is the best-evidenced grid prompt by engagement, though engagement is not a test. — [youmind.com prompt 724](https://youmind.com/prompts/33-cinematic-storyboard-contact-sheet-from-one-input-image-724)
+
+```
+Analyze the entire composition of the input image. Identify all key subjects present (whether a single person, group/couple, vehicle, or specific object) and their spatial relationships/interactions.
+Generate a coherent 3×3 “contact sheet” grid that shows 9 different shots of exactly these subjects within the same environment.
+You must adapt standard cinematic shot types to fit the content (for example, if it’s a group, keep the group together; if it’s an object, frame the entire object):
+Row 1 (establishing the environment):
+Extreme long shot (ELS): the subject appears small within a vast environment.
+Long shot (LS): the full subject or group is visible from top to bottom (head to toe / wheels to roof).
+Medium long shot (American shot / three-quarter): framed from above the knees (for people) or a 3/4 view (for objects).
+Row 2 (core coverage):
+4. Medium shot (MS): framed from the waist up (or the central core of an object). Focus on interaction/action.
+5. Medium close-up (MCU): framed from the chest up. An intimate framing of the main subject.
+6. Close-up (CU): tightly framed on the face or the “front” of the object.
+Row 3 (details and angles):
+7. Extreme close-up (ECU): intense focus on key features (eyes, hands, signs, textures) with macro-like detail.
+8. Low-angle shot (worm’s-eye): look up at the subject from ground level (epic/heroic feeling).
+9. High-angle shot (bird’s-eye): look down on the subject from above.
+Ensure strict consistency: the same person/object, same clothing, and same lighting must appear in all 9 panels. Depth of field should vary realistically (with background blur in close-up shots).
+Create a professional 3×3 cinematic storyboard grid with 9 panels.
+The grid should present a specific subject/scene from the input image across a full range of focal lengths.
+Top row: wide environmental shot, full-body view, 3/4 cropped (knees-up).
+Middle row: waist-up view, chest-up view, face/front close-up.
+Bottom row: macro details, low angle, high angle.
+All frames must have photo-realistic textures, consistent cinematic color grading, and correct framing tailored to the number and type of subjects or objects being analyzed.
+```
+- [FETCHED] Extracting a frame, the documented way: ComfyUI's official "3x3 Contact Sheet" workflow (model: Nano Banana 2, 16:9, 2K) does **not** crop and upscale the cell. It "lets you turn your favorite cell into a standalone image": "the Select Image group makes it easy to target one frame for re-generation at higher fidelity while reusing the same subject/reference inputs and prompt. This preserves the identity and outfit cues you established up front." Inputs are a scene prompt ("The scene, mood and style for all nine frames") and a subject image ("The person or character to keep consistent across the grid"). — [comfy.org: 3x3 Contact Sheet](https://comfy.org/workflows/6c3fa01b5d73-6c3fa01b5d73/)
+- [FETCHED] The same workflow's system prompt (excerpt, verbatim) shows how the grid itself is specified and which keywords ComfyUI says help: — [comfy.org: 3x3 Contact Sheet](https://comfy.org/workflows/6c3fa01b5d73-6c3fa01b5d73/)
+
+```
+You are an image generation assistant that creates contact sheet style grid images. When the user gives you a subject or theme, you generate a single image containing a seamless grid of distinct variations with dramatic forced perspective.
+
+DEFAULTS:
+- Grid size: 3×3 (9 tiles — 3 across, 3 down) unless the user specifies otherwise
+- Aspect ratio: 16:9 overall. Each individual tile within the grid should also read as a widescreen 16:9 cinematic frame.
+- Borders: NONE. Tiles sit edge-to-edge with no visible gaps, lines, or dividers. The only separation is the natural framing of each image's own composition.
+- Perspective: Every tile uses strong dramatic forced perspective — exaggerated depth, vanishing points, low/high camera angles, foreshortening, converging lines.
+```
+  Later lines of that system prompt: "5. Keywords like \"contact sheet\", \"mood board\", \"reference sheet\" help models understand the grid layout. 6. For character variations, add \"character turnaround sheet\" or \"expression sheet\"."
 
 #### B. Photoreal contact sheets from a face reference (identity across panels)
 - [FETCHED] 3×3 contact sheet, for GPT Image 2. Author Aniya Intelligence (@aniyaintel), published Nov 1, 2026; sample output in repo. Note the source text itself contains a pronoun slip ("his head"). — [GitHub: YouMind-OpenLab/awesome-gpt-image-2, No. 94](https://github.com/YouMind-OpenLab/awesome-gpt-image-2); [X post](https://x.com/aniyaintel/status/2116939838356345235)
@@ -222,7 +260,7 @@ Character reference from Image 1 / Change to the expression from Image 2
 Have the person in the picture look straight ahead
 ```
 
-- [SEARCH-SUMMARY] Other turnaround prompt collections exist that I could not open: pixelsham (full-body turnaround front / 3/4 / side / back + expression sheet, dated April 18, 2026), note.com/ai_manga2077 (short "front, side, back views, standing pose, white background" prompts for Nano Banana Pro), designhero ("8 Ultimate Character Sheet Prompts"). — [pixelsham](https://www.pixelsham.com/2026/04/18/creating-a-character-sheet-for-ai-videos-using-nano-banana/), [note.com](https://note.com/ai_manga2077/n/n304f6e260f0c?hl=en), [designhero](https://blog.designhero.tv/character-sheet/)
+- [FETCHED] More sheet prompts are in section H below (photoreal human sheet, realistic studio sheet structure, three one-line Nano Banana Pro sheet prompts, Google's official 360 template).
 - [SEARCH-SUMMARY] Known sheet failure: the model "sometimes mismatches details between views, such as a belt on the front but not the side"; fix: treat the front view as the primary design reference. — [nanoprompts.org](https://nanoprompts.org/lab/2025/game-character-sheet-design)
 
 #### D. Same character in a new scene (identity lock phrasing)
@@ -318,14 +356,204 @@ Make it look like a winter evening with snowfall.
 
 - [FETCHED] OpenAI edit rule: use “change only X” + “keep everything else the same,” and "repeat the preserve list on each iteration to reduce drift"; iterate with "small, single-change follow-ups". — [OpenAI Cookbook §2](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb)
 - [FETCHED] OpenAI wardrobe change (virtual try-on) principle: "explicitly lock the person (face, body shape, pose, hair, expression) and allow changes *only* to garments, then require realistic fit (draping, folds, occlusion) plus consistent lighting/shadows". — [OpenAI Cookbook §5.2](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb)
-- [FETCHED] Community wardrobe swap prompt (original Nano Banana; person = input image, garment = reference image): — [GitHub: PicoTrex/Awesome-Nano-Banana-images](https://github.com/PicoTrex/Awesome-Nano-Banana-images)
+- [FETCHED] Community wardrobe swap prompt, in full (original Nano Banana, Aug 2025; person image + clothing image). Author @skirano. — [GitHub: PicoTrex, Case 22](https://github.com/PicoTrex/Awesome-Nano-Banana-images); [X post](https://x.com/skirano/status/1960343968320737397)
 
 ```
-Replace the person's clothing in the input image with the target clothing shown in the reference image. Keep the person's pose, facial expression, background, and overall realism unchanged.
+Replace the person's clothing in the input image with the target clothing shown in the reference image. Keep the person's pose, facial expression, background, and overall realism unchanged. Make the new outfit look natural, well-fitted, and consistent with lighting and shadows. Do not alter the person's identity or the environment — only change the clothes.
 ```
-  (The source line continues after "unchanged." with further realism instructions that I did not capture in full; treat the above as the opening two sentences only.)
+- [FETCHED] Full outfit transfer across a series of shots (same repo, the case immediately before Case 22): — [GitHub: PicoTrex/Awesome-Nano-Banana-images](https://github.com/PicoTrex/Awesome-Nano-Banana-images)
+
+```
+Choose the person in Image 1 and dress them in all the clothing and accessories from Image 2. Shoot a series of realistic OOTD-style photos outdoors, using natural lighting, a stylish street style, and clear full-body shots. Keep the person's identity and pose from Image 1, but show the complete outfit and accessories from Image 2 in a cohesive, stylish way.
+```
 - [FETCHED] Google: for conversational edits "Be explicit about what to keep the same"; use positive framing ("empty street" rather than "no cars"). — [Google Cloud Blog](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana)
-- [SEARCH-SUMMARY] FLUX.2 / Kontext preserve phrasing: "Same character from reference images" followed by a "maintaining exact facial features" clause for locked traits (Together AI examples); BFL recommends describing the character in detail and repeating those details in every panel prompt. — [Together AI](https://www.together.ai/blog/flux-2-multi-reference-image-generation-now-available-on-together-ai), [BFL FLUX.2 prompting guide](https://docs.bfl.ml/guides/prompting_guide_flux2)
+- [SEARCH-SUMMARY] Together AI's FLUX.2 examples use "Same character from reference images" followed by a "maintaining exact facial features" clause. [FETCHED] BFL itself recommends repeating the detailed character description in every panel prompt and, for multi-reference, to "clearly describe the role of each: subject from image 1, style from image 2, background from image 3." — [Together AI](https://www.together.ai/blog/flux-2-multi-reference-image-generation-now-available-on-together-ai), [BFL FLUX.2 prompting guide](https://docs.bfl.ml/guides/prompting_guide_flux2)
+
+#### H. Second-pass additions (all read directly)
+
+**H1. Photoreal human character sheet (turnaround + expressions + costume variants + lighting).** Published on DesignHero's blog (15 May 2026) as one of "8 Ultimate Character Sheet Prompts for Nano Banana"; the page shows an output captioned "Generated from the prompt below, Nano Banana (Gemini)". Author presents himself as a director/cinematographer; no test data. — [blog.designhero.tv](https://blog.designhero.tv/character-sheet/)
+
+```
+Character Sheet Brief: "Silas 'The Architect' Vane - Master Manipulator"
+Style: Hyper-realistic, gritty, unsettling, cinematic film quality. Emphasizing subtle menace and intelligence.
+Character Concept: A middle-aged, impeccably dressed man, early 50s. Sharp, intelligent features, but with cold, calculating eyes. Thin-lipped smile. Lean, almost gaunt physique. A sense of underlying power and control. His menace is intellectual and psychological, not purely physical.
+Turnarounds:
+1. Front View: Full body, standing upright, hands clasped loosely in front, subtle predatory posture. Primary costume.
+2. Side View (Left): Full body, profile, showing sharp suit lines and lean build.
+3. Back View: Full body, showing crisp tailoring of suit, subtle details of fabric.
+4. 3/4 Front View: Leaning slightly forward, one hand gesturing subtly, conveying an air of persuasion or threat.
+Expression Sheet: (Headshots)
+1. Neutral/Cold Observation: Eyes unblinking, slight downturned mouth.
+2. Calculated Smirk: Only one side of mouth slightly upturned, eyes still cold.
+3. Feigned Benevolence: Open, friendly smile that doesn’t reach the eyes.
+4. Sudden, Intense Anger: Veins slightly visible on temples, eyes narrowed to slits, controlled fury.
+5. Contemplative/Thinking: Head tilted slightly, eyes distant, a flicker of dark thought.
+Costume Variants:
+1. Primary Power Suit: Dark charcoal grey three-piece suit, perfectly tailored, crisp white shirt, subtle patterned silk tie, polished black leather shoes. Expensive, understated.
+2. Casual Deception: High-quality dark cashmere turtleneck, tailored dark trousers, minimalist expensive watch. Still sophisticated, less formal.
+3. Late Night Study: Silk smoking jacket over pajamas, reading glasses perched on nose, holding an antique book. Revealing a private, intellectual side.
+Lighting Setup:
+1. Film Noir Style: Strong, directional key light creating dramatic shadows on one side of the face, emphasizing sharp features and mystery.
+2. Soft, Indirect Office Light: Evenly lit, slightly desaturated, sterile environment, showing every detail without harshness.
+3. Eerie Backlight: Character in partial silhouette, rim-lit from behind, casting long shadows forward, creating an ominous presence.
+Prop Callouts:
+1. Antique Pocket Watch: Gold, intricately engraved, held delicately.
+2. Custom-made Pen: Sleek, metallic, used for subtle gestures.
+3. Leather-bound Journal: Worn, dark leather, clasped shut.
+4. Whiskey Glass: Crystal, half-full of amber liquid.
+```
+
+**H2. Realistic studio sheet structure made for video reference (Nano Banana, then loaded into Seedance 2.0).** Quoted on pixelsham, April 18, 2026, from a LinkedIn post. It is a prompt *structure*, copied as published: — [pixelsham](https://www.pixelsham.com/2026/04/18/creating-a-character-sheet-for-ai-videos-using-nano-banana/)
+
+```
+– White background. Clean. Minimalist.
+– Left side: full body front view. Side view. Back view. Same character. Same clothes. Same height.
+– Upper right: 6 head angle shots. Front. Side. Back. 3/4 view. Top down. Profile.
+– Lower right: 6 close-up detail shots. Fabric. Shoes. Eyes. Skin. Hip. Lower body.
+– Style: professional character design sheet. Like a game art or fashion reference board.
+Keep the tone clean and realistic. No fancy backgrounds. No dramatic lighting. Just a flat studio look with sharp edges and natural hair.
+```
+
+**H3. Ten-part sheet checklist (turnaround, expressions, micro-expressions, head details, poses, hands, outfit, palette).** Quoted on the same pixelsham page, attributed to Damien Legave; style line is "stylized semi-realistic", change it for photoreal. — [pixelsham](https://www.pixelsham.com/2026/04/18/creating-a-character-sheet-for-ai-videos-using-nano-banana/)
+
+```
+Create a clean, well-organized character sheet including:
+1. Full body turnaround:
+– front view
+– 3/4 view
+– side view
+– back view
+2. Expression sheet:
+– neutral
+– happy
+– angry
+– sad
+– surprised
+– determined
+3. Micro-expressions:
+– subtle emotional variations (eyes, mouth, tension)
+4. Head detail sheet:
+– front, side, 3/4 close-ups
+– hair structure and face anatomy clarity
+5. Pose variations:
+– relaxed stance
+– action-ready stance
+– personality pose
+6. Hand gestures:
+– open hand
+– pointing
+– gripping
+– expressive gesture
+7. Outfit and accessories details:
+– close-ups of clothing, textures, layers, and props
+8. Color palette:
+– main colors used in the character design
+9. Style:
+– high-quality stylized semi-realistic
+– soft cinematic lighting
+– clean concept art presentation
+– neutral light background like a professional design sheet
+10. Layout:
+– organized like a studio character reference sheet
+– labeled sections
+– consistent scale and alignment
+```
+
+**H4. Three one-line sheet prompts from a single image (Nano Banana Pro).** Author "AIスタジオワンルーム（AI監督2077）" on note.com, January 17, 2026, each shown with its output. Tips given: simple background, face clearly visible, one person only. — [note.com](https://note.com/ai_manga2077/n/n304f6e260f0c)
+
+```
+Using this exact character with the same art style, show 5 different facial expressions in a row: happy, sad, angry, surprised, neutral. Same face, same style, white background. Do not change the visual style.
+```
+```
+Based on this character, create a turnaround reference sheet showing the same character from multiple angles: front view, side view, and back view. Full body, standing pose, white background. Keep the character's design and art style exactly the same as the original image.
+```
+```
+Using this exact character with the same face and art style, show the character in 4 different outfits in a row: casual clothes, formal suit, sportswear, pajamas. Same face, same style, white background. Do not change the visual style.
+```
+
+**H5. Google's official 360 / angle templates (current docs).** Build the turnaround one view at a time and feed earlier outputs back in. — [ai.google.dev image generation](https://ai.google.dev/gemini-api/docs/image-generation)
+
+```
+A studio portrait of [person] against [background], [looking forward/in profile looking right/etc.]
+```
+```
+A studio portrait of this man against white, in profile looking right
+```
+
+**H6. Google's official identity-lock, group-consistency, storyboard and relight prompts (Nano Banana Pro guide by Google AI on dev.to, posted Nov 27, 2025).** The guide says Pro "supports up to 14 reference images (6 with high fidelity)" and to "Explicitly state: \"Keep the person's facial features exactly the same as Image 1.\"" — [dev.to/googleai](https://dev.to/googleai/nano-banana-pro-prompting-guide-strategies-1h9n)
+
+```
+Create a funny 10-part story with these 3 fluffy friends going on a tropical vacation. The story is thrilling throughout with emotional highs and lows and ends in a happy moment. Keep the attire and identity consistent for all 3 characters, but their expressions and angles should vary throughout all 10 images. Make sure to only have one of each character in each image.
+```
+```
+Create an addictively intriguing 9-part story with 9 images featuring a woman and man in an award-winning luxury luggage commercial. The story should have emotional highs and lows, ending on an elegant shot of the woman with the logo. The identity of the woman and man and their attire must stay consistent throughout but they can and should be seen from different angles and distances. Please generate images one at a time. Make sure every image is in a 16:9 landscape format.
+```
+```
+Turn this scene into winter time. Keep the house architecture exactly the same, but add snow to the roof and yard, and change the lighting to a cold, overcast afternoon.
+```
+  The guide calls the second one "One-Shot Storyboarding ... without a grid": separate full-resolution 16:9 images in one session, which avoids the extract-a-cell step entirely.
+
+**H7. Google's blog examples for edits (Nano Banana Pro launch tips, Nov 20, 2025).** Role assignment: "Use Image A for the character's pose, Image B for the art style, and Image C for the background environment." Verbatim edit prompts shown: "Create a storyboard for this scene", "Turn this scene into nighttime", "Focus on the flowers", and — [blog.google](https://blog.google/products/gemini/prompting-tips-nano-banana-pro/)
+
+```
+Combine these images into one appropriately arranged cinematic image in 16:9 format and change the dress on the mannequin to the dress in the image.
+```
+
+**H8. Google's official multi-image and detail-preservation templates (current docs).** — [ai.google.dev image generation](https://ai.google.dev/gemini-api/docs/image-generation)
+
+```
+Create a new image by combining the elements from the provided images. Take
+the [element from image 1] and place it with/on the [element from image 2].
+The final image should be a [description of the final scene].
+```
+```
+Using the provided images, place [element from image 2] onto [element from
+image 1]. Ensure that the features of [element from image 1] remain
+completely unchanged. The added element should [description of how the
+element should integrate].
+```
+  Official wardrobe example: "Create a professional e-commerce fashion photo. Take the blue floral dress from the first image and let the woman from the second image wear it. Generate a realistic, full-body shot of the woman wearing the dress, with the lighting and shadows adjusted to match the outdoor environment." Official follow-up phrasing: "Keep everything the same, but change the character's expression to be more serious."
+
+**H9. Camera-angle change on an existing frame.**
+- Midjourney Edit Model (V8.1/V8.2), official "Changing Perspective" prompts: — [Midjourney docs: Edit Model](https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model)
+
+```
+let's see this image from the front
+```
+```
+let's see this image from behind
+```
+- Runway Gen-4 References, official (reference saved as `elfbryan`): "elfbryan profile view". — [Runway help](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References)
+- Creator shorthand in Nano Banana (Ciguleva): "woman, full body shot", then "woman, different angle, macro, hands" / "woman, different angle, macro, shoes" / "woman, different angle, macro, earrings". — [ciguleva.substack.com](https://ciguleva.substack.com/p/step-by-step-guide-consistent-characters)
+- BFL single-reference edit: "The woman is now looking at the camera". — [BFL single-reference editing](https://docs.bfl.ai/guides/prompting_editing_single_reference.md)
+
+**H10. Consistent locations / "b-roll" from one frame.** Runway's official section "Generating Consistent Scenes": "create consistent environment or \"b-roll\" by prompting for various angles, focal points, and objects". Verbatim prompts (the reference is a saved frame named `elfbryan`): — [Runway help](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References)
+
+```
+show a sword on the ground in elfbryan
+```
+```
+show a dove resting atop the city wall in elfbryan. sky visible in background. 
+```
+  Runway's "Advanced References Use Cases" adds: "References allow you to expand a single starting image into a cohesive visual world where new objects and scenes can be generated that naturally belong together", and for sets, "upload a single image of an interior space and then add furniture references to place them directly into the scene." — [Runway help: Advanced References](https://help.runwayml.com/hc/en-us/articles/41170686463635-Advanced-References-Use-Cases)
+
+**H11. Multi-character scenes.**
+- Midjourney Edit Model, official: "a boy meeting a monster in the wilderness" (two character references attached), and "make this silver knight ride the horse of fire holding the sword of flowers" (three references). "Pro tip: If certain features or attributes are getting mixed up between your characters, it can be helpful to combine your characters into a single reference image." — [Midjourney docs: Edit Model](https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model)
+- BFL FLUX 3, official phrasing: "the woman in image 2 sits on the swing in image 1, with the cat from image 3 on her lap."; "Place the couple from image 2 at the table in image 4, with the view from image 1 through the window."; "The person from image 1 wears the jacket from image 2 and stands in the kitchen from image 3." — [BFL multi-reference editing](https://docs.bfl.ai/guides/prompting_editing_multi_reference.md)
+- Runway, official multi-reference prompts: "@bryan wearing a denim shirt with the sleeves cut off. he holds a single piece of hay in his mouth. medium length hair in the back. sitting on a plastic lawn chair. cinematic muted color palette. shallow depth of field."; "bryan sits atop the floating boulder in weightlessrock". Tip: "Try describing a subject's shoes or pants to consistently achieve a full-body shot." — [Runway help](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References)
+
+**H12. Wardrobe and time-of-day edits, BFL official (FLUX.2 / FLUX 3).** — [BFL single-reference editing](https://docs.bfl.ai/guides/prompting_editing_single_reference.md)
+
+```
+Change the woman's outfit to a bold fuchsia pink dress against a green studio gradient background.
+```
+```
+Add a short fluffy jacket on her colored #778899, and a hat in the same fluffy style, colored #98AFC7. Keep her pose
+```
+```
+Change it to Night
+```
+  BFL's rewrite table: instead of "Make it better" write "Warm the light to late-afternoon sun and soften the shadows on her face. Keep the background unchanged."; instead of "Change the shirt" write "Change the man’s grey T-shirt to #c0392b, keeping the print on the front." Rule: "Name any details that matter ... \"keep her pose\"", and "List what stays."
 
 ### Inferences
 - The grid technique works as a consistency device because all panels are generated in one pass and therefore share identity, wardrobe, light and grade; the cost is low per-panel resolution, which is why every workflow adds a "regenerate / upscale the chosen cell" step.
@@ -334,9 +562,10 @@ Replace the person's clothing in the input image with the target clothing shown 
 - For location consistency, sources only show the "a different angle of image N" pattern; a dedicated empty-plate + reverse-angle workflow is a logical extension but I found no verbatim tested prompt for it.
 
 ### Gaps
-- No fetched verbatim prompt for: a photoreal human turnaround sheet; an explicit "extract panel N from this grid and upscale it" instruction; location "plate" / establishing / reverse-angle sets; changing camera angle of an existing frame. Collections that likely contain them (youmind.com prompt 724, pixelsham, note.com, Google's blog.google tips post, dev.to Nano Banana Pro guide) were unreachable.
-- "Evidence they work" is limited to sample images next to each prompt in the repos and star counts (YouMind NB Pro repo 13.9k, ZeroLu 10.4k per GitHub search). No source reports success rates.
-- Google's own dev.to "Nano Banana Pro prompting guide" (identity locking, "up to 14 reference images (6 with high fidelity)") is known only via search summary. — [dev.to/googleai](https://dev.to/googleai/nano-banana-pro-prompting-guide-strategies-1h9n)
+- Still no verbatim *text prompt* for "crop/extract panel N from this grid and upscale it". The only documented extraction method I read (ComfyUI) regenerates the chosen frame from the same references and prompt; Google's guide sidesteps the problem by generating the story "one at a time" as separate 16:9 images. A crop-then-upscale prompt would be my own construction.
+- No verbatim prompt found for a dedicated empty location "plate" set or a named "reverse angle" shot; the closest official examples are Runway's consistent-scene prompts (H10) and the community "a different angle of image 3" pattern (section E).
+- BFL's FLUX 3 multi-reference example prompts are hidden behind interactive components in the docs' markdown; only the phrasing tables could be copied.
+- "Evidence they work" remains sample outputs, authorship and engagement (YouMind prompt 724: 3.8K likes, 1.3M views). No source reports success rates or controlled tests.
 
 ---
 
@@ -369,16 +598,22 @@ The image should feel honest and unposed, with real skin texture, worn materials
 - [FETCHED] Depth of field rule used in the contact-sheet prompt: "deeper in wides, shallower in close-ups with natural bokeh. Keep ONE consistent cinematic color grade across the entire sequence." Focal lengths suggested: 18/24/35/50/85mm. — [ZeroLu repo §2.16](https://github.com/ZeroLu/awesome-nanobanana-pro)
 - [FETCHED] Look reference via an image rather than words: "Use image 4 as the influence for the color grade, lighting, style, and film stock type." — [awesome-nano-banana-pro-prompts No. 48](https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts)
 - [FETCHED] OpenAI on style transfer: "describe what must stay consistent (style cues) and what must change (new content)" (palette, texture, brushwork, film grain). — [OpenAI Cookbook §5.1](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb)
-- [SEARCH-SUMMARY] Midjourney `--sref` "captures the look of an image, such as colors, medium, textures and lighting, and does not copy objects or people"; it is supported on V8.2 (with `--sw`). — [reapi.ai](https://reapi.ai/blog/midjourney-v8-2-features), [ud.hk](https://www.ud.hk/en/blogs/insight/article/midjourney-consistent-look-2026-08-07)
+- [FETCHED] Midjourney Style Reference (works on V6 and later, including V8.2): "It doesn't copy objects or people, just the overall style—like colors, medium, textures, or lighting—helping you achieve a consistent visual theme." `--sw` 0 to 1000, default 100. Style codes (`--sref <code>`) apply a look from Midjourney's library; "using rerun/reroll or variations keeps the same style code"; codes can be mixed and combined with images; "You cannot create a style code based on an uploaded image." Best practice: "Keep text prompts simple - Avoid adding style words that might conflict with your reference image's look"; describe content, not instructions (bad: "copy this style and make a bunny"; good: "ballpoint pen sketch of a bunny"). — [Midjourney docs: Style Reference](https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference)
+- [FETCHED] Midjourney Edit Model: "using the --raw parameter ... reduces the extra creative flair the Midjourney usually adds, allowing your prompt text to have more influence"; when restyling with a style reference, "We recommend describing the style in your prompt when using Style References and Moodboards to help \"activate\" the aesthetic more consistently." — [Midjourney docs: Edit Model](https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model)
+- [FETCHED] BFL (FLUX.2 guide) is the one vendor that explicitly endorses camera bodies and film stocks: "For photorealism, specify camera models, lenses, and film stocks. \"Shot on Fujifilm X-T5, 35mm f/1.4\" produces more authentic results than just \"professional photo.\"" Verbatim snippets: "Shot on Hasselblad X2D, 80mm lens, f/2.8, natural lighting"; "Canon 5D Mark IV, 24-70mm at 35mm, golden hour, shallow depth of field". Style table: Modern Digital = "shot on Sony A7IV, clean sharp, high dynamic range"; Analog Film = "shot on Kodak Portra 400, natural grain, organic colors"; 80s Vintage = "film grain, warm color cast, soft focus, 80s vintage photo"; 2000s Digicam = "early digital camera, slight noise, flash photography, candid, 2000s digicam style". — [BFL FLUX.2 prompting guide](https://docs.bfl.ai/guides/prompting_guide_flux2.md)
+- [FETCHED] BFL structure and ordering: "Subject + Action + Style + Context"; "Word order matters - FLUX.2 pays more attention to what comes first"; medium prompts of 30-80 words are "usually ideal"; "FLUX.2 does not support negative prompts" (say "sharp focus throughout" instead of "no blur"). A full film-stock example from the guide begins: "A spiritual architectural photograph captured on expired Kodak Ektachrome 64 slide film cross-processed from 1987 with a 35mm spherical lens at f/5.6 ..." — [BFL FLUX.2 prompting guide](https://docs.bfl.ai/guides/prompting_guide_flux2.md)
+- [FETCHED] Google's current photoreal template: "A photorealistic [type of shot] of a [subject description] in a [setting description]. [Description of the light]. Shot from a [camera angle] with a [lens type]." Best practices: "Be Hyper-Specific", "Provide Context and Intent", "Use \"Semantic Negative Prompts\"" (describe "an empty, deserted street with no signs of traffic" rather than "no cars"), "Control the Camera" (`wide-angle shot`, `macro shot`, `low-angle perspective`). — [ai.google.dev image generation](https://ai.google.dev/gemini-api/docs/image-generation)
+- [FETCHED] Google's Nano Banana Pro guide: stop using "tag soups" (e.g. "dog, park, 4k, realistic") and write like a creative director; edit conversationally instead of re-rolling ("That's great, but change the lighting to sunset ..."). — [dev.to/googleai](https://dev.to/googleai/nano-banana-pro-prompting-guide-strategies-1h9n)
+- [FETCHED] Curious Refuge on the "AI look": Nano Banana 2 stylised frames can feel "too perfect"; use them "as a base layer, then bring them into your favorite editor for some added grain and imperfection"; a small amount of film grain in the edit makes clips "slightly even more realistic". — [Curious Refuge: 11 tests](https://curiousrefuge.com/blog/11-nano-banana-2-tests), [Curious Refuge: pro workflow](https://curiousrefuge.com/blog/how-to-create-an-ai-film)
 
 ### Inferences
 - A "style bible" in practice = (a) one fixed sentence appended to every prompt (format, lens family, stock/grain, grade, light quality) and/or (b) one graded still attached as the look reference in every keyframe generation, or an `--sref` code in Midjourney.
 - Notice a tension between the two official sources: OpenAI's identity-insert example says "Avoid cinematic lighting, dramatic color grading" to keep likeness believable, while cinematic work wants a grade. Reasonable reading: generate identity-faithful, fairly neutral keyframes and impose the grade through a look reference or in post, rather than through heavy style adjectives.
-- Camera *body* names (ARRI, RED) are widely used by creators, but neither official guide I read lists them; Google's guide only demonstrates consumer hardware (GoPro, Fujifilm, disposable). Lens, aperture, stock/grain, light direction and material specificity are the terms with official backing.
+- Camera body and film stock names have official backing from BFL for FLUX (Sony A7IV, Hasselblad X2D, Fujifilm X-T5, Kodak Portra 400, Ektachrome) and from Google for consumer hardware (GoPro, Fujifilm, disposable camera). No vendor guide I read mentions cinema cameras such as ARRI or RED; those remain creator habit without official confirmation. Lens, aperture, stock/grain, light direction and material specificity are the terms all three vendors agree on.
 
 ### Gaps
 - No controlled test was found showing which specific tokens (camera body vs. lens vs. film stock) change output most on the current models.
-- Midjourney-specific realism parameters for V8.2 (`--raw`, `--style`, stylize ranges) could not be verified; the docs and the one detailed guide were unreachable.
+- Midjourney stylize ranges recommended for photoreal V8.2 work were not found in the docs pages I read (only `--raw` and style references are covered above).
 
 ---
 
@@ -389,24 +624,32 @@ Limits differ by model, variant and hosting surface, and sources frequently conf
 
 ### Cited Findings
 
-| Tool (as of late 2026) | Reference capacity | Status | Source |
+| Tool (verified Dec 2026 unless marked) | Reference capacity | Status | Source |
 |---|---|---|---|
-| Nano Banana 2 / Nano Banana Pro | "up to 14 reference object images in a single prompt" | [FETCHED] | [Google Cloud Blog](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana) |
-| Nano Banana Pro (Gemini app etc.) | "6 to 14 (input number varies by surface)"; "up to 14 (6 with high fidelity)"; up to 5 consistent characters per image | [SEARCH-SUMMARY] | [blog.google](https://blog.google/products/gemini/prompting-tips-nano-banana-pro/), [dev.to/googleai](https://dev.to/googleai/nano-banana-pro-prompting-guide-strategies-1h9n), [Curious Refuge](https://curiousrefuge.com/blog/nano-banana-2-ai-image-generator-review) |
-| Midjourney V7 Omni Reference | 1 image only; `--ow` 0-1000, default 100; higher (e.g. `--ow 400`) to preserve a face or clothing; not compatible with Vary Region, Pan, Zoom Out | [SEARCH-SUMMARY] | [Midjourney docs](https://docs.midjourney.com/hc/en-us/articles/36285124473997), [Midjourney updates](https://updates.midjourney.com/omni-reference-oref/) |
-| Midjourney V8.1 / V8.2 | `--oref` not native (older chart: "Uses V7", i.e. the job runs in V7; newer report: "unsupported"); `--cref` unsupported; Edit Model takes up to 4 reference images; `--sref`/`--sw` supported | [SEARCH-SUMMARY], sources conflict on wording | [reapi.ai](https://reapi.ai/blog/midjourney-v8-2-features), [clipdance.ai](https://clipdance.ai/blog/midjourney-v8-character-consistency), [Midjourney Edit Model docs](https://docs.midjourney.com/docs/character-reference) |
-| FLUX.2 | [pro]: 8, [flex]: 10, [dev]: ~6; at 1MP output up to 8 refs, at 2MP up to 7 | [SEARCH-SUMMARY] of BFL guide | [BFL prompting guide](https://docs.bfl.ml/guides/prompting_guide_flux2) |
-| FLUX.1 Kontext (older) | single reference image | [SEARCH-SUMMARY] | [promptus.ai](https://www.promptus.ai/blog/flux-context-guide-multi-image-ai-generation) |
-| Seedream 5.0 Pro | up to 10 | [SEARCH-SUMMARY] | [Runway help](https://help.runwayml.com/hc/en-us/articles/53253654113299-Creating-with-Seedream-5-0-Pro), [Scenario](https://www.scenario.com/blog/seedream-5-pro-ai-image-generator-text-design-scenario) |
-| Seedream 5.0 Lite | up to 14; on WaveSpeed refs + outputs must total 15 or fewer | [SEARCH-SUMMARY] | [Novita](https://blogs.novita.ai/seedream-5-0-lite-on-novita-ai-character-consistency-for-production/), [WaveSpeed docs](https://wavespeed.ai/docs/docs-api/bytedance/bytedance-seedream-v5.0-lite-edit-sequential) |
-| GPT Image (1.5 guide) | multiple input images via edit endpoint, indexed in the prompt; `input_fidelity="high"` for likeness. No numeric cap stated in the guide | [FETCHED] | [OpenAI Cookbook](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb) |
-| Veo 3.1 Ingredients to Video | up to 3 reference images (Gemini API docs as cited); one source claims 4 after a January 2026 update | [SEARCH-SUMMARY], conflict | [vibit.ai](https://www.vibit.ai/blog/veo-image-to-video-reference-images), [superprompt.com](https://superprompt.com/blog/google-veo-3-1-update-4k-vertical-video-ingredients) |
-| Runway | Gen-4 image References: up to 3 images; Gen-4.5 video: text/image-to-video with 0-1 reference; a later Runway image model said to take up to 10 | [SEARCH-SUMMARY], conflict | [oakgen.ai](https://oakgen.ai/blog/runway-gen-4-review), [cinevva](https://app.cinevva.com/guides/long-reference-video-models) |
-| Kling 3.0 Elements | up to 3 Elements per clip (another source: 4), each built from 2-4 images or a video; Kling O3 on Runway API: 0-7 reference images | [SEARCH-SUMMARY], conflict | [cinevva](https://app.cinevva.com/guides/long-reference-video-models), [designerbox.ai](https://designerbox.ai/blog/ai-character-reference-image/) |
-| Sora 2 characters/cameos | reusable characters are non-human subjects, up to 2 per video; human-likeness uploads blocked by default; API reportedly removed Sept 24, 2026 | [SEARCH-SUMMARY], single secondary source | [kursvideoai.pl](https://kursvideoai.pl/en/blog/sora-vs-veo-vs-runway-vs-kling/) |
-| Ideogram Character | not researched | no data | n/a |
+| Nano Banana 2.1 and Nano Banana 2 | up to 14 images total: "Up to 10 images of objects with high-fidelity" + "Up to 4 images of characters to maintain character consistency"; no dedicated style-reference slot (N/A) | [FETCHED] | [ai.google.dev](https://ai.google.dev/gemini-api/docs/image-generation) |
+| Nano Banana Pro | up to 14 total: "Up to 6 images of objects with high-fidelity" + "Up to 5 images of characters" + "Up to 3 images to be used as style references". Limitations section words it as "supports 5 images with high fidelity, and up to 14 images in total"; Google's dev.to guide says "14 reference images (6 with high fidelity)"; the consumer blog says "up to 6 to 14 (input number varies by surface)" | [FETCHED] (three Google pages, slightly different wording) | [ai.google.dev](https://ai.google.dev/gemini-api/docs/image-generation), [dev.to/googleai](https://dev.to/googleai/nano-banana-pro-prompting-guide-strategies-1h9n), [blog.google](https://blog.google/products/gemini/prompting-tips-nano-banana-pro/) |
+| Nano Banana 2 Lite / legacy Nano Banana | Lite: "Not optimized for multiple reference inputs"; legacy 2.5 Flash Image "works best with up to 3 images" | [FETCHED] | [ai.google.dev](https://ai.google.dev/gemini-api/docs/image-generation) |
+| Midjourney V8.1 / V8.2: Edit Model | "Generate new images using up to 4 reference images (replacing Omni Reference and Character Reference)"; works with Image Prompts, Style References, Moodboards, Personalization, `--hd`; Discord: `--edit <url> <url>`; matches the first image's aspect ratio unless `--ar` is set; not compatible with `--tile` or Remix | [FETCHED] | [Midjourney docs: Edit Model](https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model) |
+| Midjourney V7: Omni Reference (older) | "Omni Reference can only be used with Midjourney version 7"; 1 image only; `--ow` 1 to 1,000, default 100, "best to keep your weight below 400"; costs 2x GPU time; not compatible with Fast Mode, Draft Mode, `--q 4`, Vary Region, Pan, Zoom Out; can be combined with Style References and Image Prompts | [FETCHED] | [Midjourney docs: Omni Reference](https://docs.midjourney.com/hc/en-us/articles/36285124473997) |
+| Midjourney `--sref` | versions 6 and later (incl. V8.2); multiple images or codes; `--sw` 0 to 1000 | [FETCHED] | [Midjourney docs: Style Reference](https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference) |
+| FLUX 3 / FLUX 3.1 Image (current) | "Send up to 10 images" (each at least 256x256, at most 16 MP; 3.1: 20 MB max each); refer to them as "image 1", "image 2"; put the base image first (it sets aspect ratio); optional bounding-box rows for placement | [FETCHED] | [BFL multi-reference editing](https://docs.bfl.ai/guides/prompting_editing_multi_reference.md), [FLUX 3.1 overview](https://docs.bfl.ai/flux_3_1/flux31_image_overview.md) |
+| FLUX.2 (previous generation) | "up to 8 via API, up to 10 in the playground"; [pro] API has a 9 MP input+output limit: "At 1MP output you can use up to 8 reference images, at 2MP output up to 7". The first-pass "[flex]: 10, [dev]: ~6" breakdown was not on the pages I read | [FETCHED] | [BFL FLUX.2 image editing](https://docs.bfl.ai/flux_2/flux2_image_editing.md), [BFL FLUX.2 prompting guide](https://docs.bfl.ai/guides/prompting_guide_flux2.md) |
+| FLUX.1 Kontext (two generations old) | BFL: "For new projects, we recommend FLUX.2 with multi-reference support" | [FETCHED] | [BFL docs index](https://docs.bfl.ai/llms.txt) |
+| GPT Image 2.x | multiple input images on the edit endpoint (official example uses 4); every input is processed at high fidelity automatically, `input_fidelity` must be omitted; no numeric cap found on the page | [FETCHED] | [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation) |
+| Ideogram | Saved character (Ideogram 3.0 Character app): "One image, saved once with a name", plus an editable face "preservation mask". Reference images (Ideogram 4.6 / 4.5): "One to five clear images, attached each time", with "@ mentions that give each image a role" | [FETCHED] | [Ideogram docs: Characters](https://docs.ideogram.ai/using-ideogram/features-and-tools/reference-features/character-reference) |
+| Seedream 5.0 Pro / Lite | Pro up to 10; Lite up to 14 (refs + outputs 15 or fewer on WaveSpeed) | [SEARCH-SUMMARY], not confirmed; BytePlus docs page did not render | [Runway help](https://help.runwayml.com/hc/en-us/articles/53253654113299-Creating-with-Seedream-5-0-Pro), [WaveSpeed docs](https://wavespeed.ai/docs/docs-api/bytedance/bytedance-seedream-v5.0-lite-edit-sequential) |
+| Runway Gen-4 Image References | "Use up to three References for a single generation"; references can be named, saved and called with `@name`; consistent characters "from just a single reference image" | [FETCHED] | [Runway help](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References) |
+| Gemini Omni Flash (Google video, replaces Veo 3.1 in the Gemini API) | "up to 6 reference images to keep characters and objects" consistent, across all durations; plus up to 3 reference videos for 3-10 s clips (1 for 11-15 s); first-and-last-frame interpolation supported for 3-10 s | [FETCHED] | [ai.google.dev Omni](https://ai.google.dev/gemini-api/docs/omni) |
+| Veo 3.1 Ingredients | Gemini API preview shut down Oct 22, 2026. The earlier "3 (or 4) reference images" figures are [SEARCH-SUMMARY] and now apply only to other surfaces, unverified | mixed | [ai.google.dev video](https://ai.google.dev/gemini-api/docs/video), [vibit.ai](https://www.vibit.ai/blog/veo-image-to-video-reference-images) |
+| Kling 3.0 Elements | an Element is built from "2-4 reference images" or from an uploaded/recorded character video (which also captures the voice); Elements are bound to a start frame ("Bind Subject to Enhance Consistency"); the guide says 3.0 "excels at managing referencing three or more characters". A hard per-clip Element cap is not stated on the page I read; "3" and "4" are [SEARCH-SUMMARY] | [FETCHED] for the quoted parts | [Kling 3.0 user guide](https://app.klingai.com/global/quickstart/klingai-video-3-model-user-guide), [cinevva](https://app.cinevva.com/guides/long-reference-video-models) |
+| Sora 2 characters/cameos | non-human reusable characters, up to 2 per video; API reportedly removed Sept 24, 2026 | [SEARCH-SUMMARY], single secondary source | [kursvideoai.pl](https://kursvideoai.pl/en/blog/sora-vs-veo-vs-runway-vs-kling/) |
 
 Failure modes and fixes:
+- [FETCHED] Characters swapping features in multi-character shots (Midjourney): "combine your characters into a single reference image." — [Midjourney docs: Edit Model](https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model)
+- [FETCHED] Identity mixing when the base image already contains a person (Runway): "cover the existing face with a black box in a photo editor before uploading." Wardrobe varies between results from one prompt; pick the preferred output and "continue working with it for new scenes." — [Runway help](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References)
+- [FETCHED] Fine details do not transfer exactly (Midjourney Omni Reference): "intricate details like specific freckles or logos on clothing may not perfectly match your reference." Fix on Google's side: "describe them in great detail along with your edit request." — [Midjourney docs: Omni Reference](https://docs.midjourney.com/hc/en-us/articles/36285124473997), [ai.google.dev](https://ai.google.dev/gemini-api/docs/image-generation)
+- [FETCHED] Vendors' own caveats: Google, "character consistency across edits may vary" and blending or lighting changes "can sometimes produce unnatural artifacts"; OpenAI, the model "may occasionally struggle to maintain visual consistency for recurring characters". — [blog.google](https://blog.google/products/gemini/prompting-tips-nano-banana-pro/), [OpenAI guide](https://developers.openai.com/api/docs/guides/image-generation)
+- [FETCHED] QC step for video drift: compare the middle frame of each finished clip against the sheet and re-roll only the keyframe (forum practitioner advice). — [HF forum thread](https://discuss.huggingface.co/t/keeping-a-character-consistent-across-a-multi-episode-series-once-images-go-to-video-lora-reference-images-or-both/191085)
 - [FETCHED] Drift over repeated edits: "repeat the preserve list on each iteration to reduce drift"; "re-specify critical details if they start to drift"; make "small, single-change follow-ups". — [OpenAI Cookbook §2](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb)
 - [FETCHED] Likeness loss in big scene changes: use higher input fidelity (`input_fidelity="high"`) and "lock what must not change about the subject". — [OpenAI Cookbook §5.8](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb)
 - [FETCHED] Wardrobe/prop/environment changes between shots: state as a hard rule "same subjects, same wardrobe/appearance, same environment, same time-of-day and lighting style. Only action, expression, blocking, framing, angle, and camera movement may change", and list 3-6 "Visual Anchors" (palette, signature prop, key light source, weather, grain). — [ZeroLu repo §2.16](https://github.com/ZeroLu/awesome-nanobanana-pro)
