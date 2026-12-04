@@ -1,41 +1,41 @@
 # Character, wardrobe, location and look consistency + the keyframe/image step that feeds image-to-video (state: December 2026)
 
-> **Read this first: how these notes were sourced.**
-> The research session had a restricted network. Only `github.com` / `raw.githubusercontent.com` and `cloud.google.com` could be fetched directly. `blog.google`, `ai.google.dev`, `docs.midjourney.com`, `docs.bfl.ai`, `dev.to`, `youmind.com`, `kombitz.com`, `blakecrosley.com` all failed to resolve.
-> So every item below carries one of two labels:
-> - **[FETCHED]** = I read the page/file itself. All verbatim prompts in this file are [FETCHED] and copied exactly (typos included).
-> - **[SEARCH-SUMMARY]** = the fact comes from a web-search result summary of that URL; I did not read the page. Treat numbers and version names as provisional and re-check them on the vendor page before printing them in the manual.
-> No prompt in this file was run by me. "Evidence it works" means only what the source shows (example output images, author, stars), never my own test.
+> **Read this first: how these notes were sourced (updated after a second, verification pass on 2026-12-04).**
+> - **[FETCHED]** = I read the page/file itself (first pass: GitHub and cloud.google.com; second pass: ai.google.dev, blog.google, dev.to, docs.midjourney.com, docs.bfl.ai, developers.openai.com, help.runwayml.com, docs.ideogram.ai, app.klingai.com, curiousrefuge.com, hackernoon.com, comfy.org, youmind.com, pixelsham.com, note.com, blog.designhero.tv, ciguleva.substack.com, discuss.huggingface.co). All verbatim prompts in this file are [FETCHED] and copied exactly (typos included).
+> - **[SEARCH-SUMMARY]** = the fact comes from a web-search result summary; I did not read the page. Still provisional.
+> - No prompt in this file was run by me. "Evidence it works" means only what the source shows (example outputs, author, engagement counts).
+> - Still not read: Reddit (refuses automated fetches), Topaz and Magnific documentation (404/403), ByteDance/BytePlus Seedream docs (page did not render), Google's Vertex/enterprise Veo page, any Sora page.
 
 ---
 
-## Q0. Which model versions are current in December 2026?
+## Q0.## Q0. Which model versions are current in December 2026?
 
 ### Takeaway
-The model landscape moved a lot in 2026: search results point to Nano Banana 2 / 2.1 alongside Nano Banana Pro, GPT Image 2.x, Midjourney V8.2, Seedream 5.0 (Pro and Lite), FLUX.2, and Sora 2 withdrawn from OpenAI's API. Almost all of this is [SEARCH-SUMMARY] from aggregators, so version names must be re-verified on vendor pages.
+Verified on vendor pages: Google's current image line is Nano Banana 2.1 (workhorse) plus Nano Banana Pro; Midjourney's default is V8.2 with a new Edit Model that replaces Omni Reference and Character Reference; Black Forest Labs has moved on to FLUX 3 / FLUX 3.1 Image (FLUX.2 and Kontext are previous generation); OpenAI's API guide names gpt-image-2.5 (Sunburst/Flare) and says models before gpt-image-2 are shut down; and Veo 3.1 Preview was shut down in the Gemini API on October 22, 2026 in favour of Gemini Omni Flash.
 
 ### Cited Findings
-- [FETCHED] Google Cloud's guide (dated March 6, 2026) covers two models: **Nano Banana 2 (Gemini 3.1 Flash Image)** and **Nano Banana Pro (Gemini 3 Pro Image)**. NB2: 0.5K/1K/2K/4K; Pro: 1K/2K/4K; aspect ratios up to 21:9 (NB2 also 1:4, 4:1, 1:8, 8:1); "up to 14 reference object images in a single prompt"; outputs carry C2PA + SynthID. — [Google Cloud Blog](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana)
-- [SEARCH-SUMMARY] "Nano Banana 2.1" is described as released October 6, 2026 as an update to Nano Banana 2. — [tech-insider.org](https://tech-insider.org/is-best-ai-image-model-today/) (aggregator; unverified)
-- [SEARCH-SUMMARY] A Nov 9, 2026 newsletter reports "GPT Image 2.6" scoring above "GPT Image 2.5" on Artificial Analysis; OpenRouter is said to still list GPT Image 2.5, Nano Banana 2 and Seedream 5.0 Flash as top models. Naming is inconsistent across sources. — [buttondown.com/llmdrops](https://buttondown.com/llmdrops/archive/gpt-image-26-and-gemini-omni-12-flash/)
-- [FETCHED] The YouMind prompt repo banner calls **GPT Image 2** "the next-generation image model" and maintains a separate `awesome-gpt-image-2` collection with prompts dated November 2026. — [GitHub: YouMind-OpenLab/awesome-gpt-image-2](https://github.com/YouMind-OpenLab/awesome-gpt-image-2)
-- [FETCHED] The only OpenAI image prompting guide I could read is for **gpt-image-1.5** ("our latest image generation model" at time of writing). It is therefore possibly outdated versus GPT Image 2.x, but its principles are model-agnostic. — [OpenAI Cookbook](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb)
-- [SEARCH-SUMMARY] Midjourney: V8.1 released April 14, 2026; **V8.2 default since July 24, 2026** (attributed to Midjourney's help center as checked Nov 13, 2026). — [tech-insider.org](https://tech-insider.org/is-best-ai-image-model-today/)
-- [SEARCH-SUMMARY] Seedream 5.0 exists in Pro and Lite variants (Artlist help article dated July 8, 2026; Runway hosts "Seedream 5.0 Pro"). — [Artlist help](https://help.artlist.io/hc/en-us/articles/37481273737757-Seedream-5-0-Pro), [Runway help](https://help.runwayml.com/hc/en-us/articles/53253654113299-Creating-with-Seedream-5-0-Pro)
-- [SEARCH-SUMMARY] One source says OpenAI removed Sora 2 from its API on September 24, 2026. — [kursvideoai.pl](https://kursvideoai.pl/en/blog/sora-vs-veo-vs-runway-vs-kling/) (single secondary source; verify)
-- [SEARCH-SUMMARY] Video models named as current by 2026 guides: Seedance 2.0/2.5, Kling 3.0, Runway Gen-4.5, Veo 3.1. — [Higgsfield blog](https://higgsfield.ai/blog/tools-for-consistent-ai-characters), [pixmind.io](https://www.pixmind.io/posts/ai-video-character-consistency-guide)
+- [FETCHED] Google's Gemini API image doc lists: **Nano Banana 2.1** (`gemini-nano-banana-2.1`, "primary high-efficiency workhorse", 1K/2K/4K, "Recommended for all new projects"); **Nano Banana 2 Lite** (`gemini-3.1-flash-lite-image`, "Not optimized for multiple reference inputs or multi-turn sequential editing"); **Nano Banana 2** (`gemini-3.1-flash-image`, "previous-generation"); **Nano Banana Pro** (`gemini-3-pro-image`, "premium choice for complex visual tasks", uses "Thinking"); **Nano Banana** (`gemini-2.5-flash-image`, "legacy"). All outputs carry a SynthID watermark. — [ai.google.dev image generation](https://ai.google.dev/gemini-api/docs/image-generation)
+- [FETCHED] Google Cloud's guide (March 6, 2026) covers Nano Banana 2 and Nano Banana Pro only (predates 2.1): NB2 0.5K/1K/2K/4K, Pro 1K/2K/4K, aspect ratios to 21:9. — [Google Cloud Blog](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana)
+- [FETCHED] Midjourney: "The current default Midjourney version is V8.2." "V8.2 released as the default version on July 24, 2026 ... It also features the new Edit Model, which replaces Omni Reference, Character Reference, and the Retexture tool." V8.1 released April 14, 2026 (default June 10 to July 23, 2026). V7 released April 3, 2025 (default June 17, 2025 to June 9, 2026). Niji 7 launched January 9, 2026. — [Midjourney docs: Version](https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version)
+- [FETCHED] Black Forest Labs' documentation index now lists **FLUX 3 Image**, **FLUX 3.1 Image** ("Generate and edit images up to 4K ... up to 10 reference images, and bounding boxes"), FLUX 3 Image Klein (open weights) and FLUX 3 video. The FLUX.1 Kontext pages say "For new projects, we recommend FLUX.2". So Kontext is two generations old and FLUX.2 one generation old. — [BFL docs index](https://docs.bfl.ai/llms.txt), [FLUX 3.1 Image overview](https://docs.bfl.ai/flux_3_1/flux31_image_overview.md)
+- [FETCHED] OpenAI's image generation guide: "generate and edit images from text prompts using `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`. Choose Sunburst for workflows where editing precision matters most, and Flare for fast, high-quality everyday image generation." "GPT Image models prior to `gpt-image-2` have shut down." The same page also references gpt-image-2.6 Sunburst/Flare assets, so 2.6 exists but 2.5 is what the overview text names. — [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation)
+- [FETCHED] The gpt-image-1.5 cookbook guide quoted throughout this file therefore describes a **shut-down model**. Its prompting principles carry over, but the `input_fidelity` advice does not: "For `gpt-image-2`, omit this parameter ... the model processes every image input at high fidelity automatically." — [OpenAI Cookbook (gpt-image-1.5)](https://github.com/openai/openai-cookbook/blob/main/examples/multimodal/image-gen-1.5-prompting_guide.ipynb), [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation)
+- [FETCHED] Google video: "The Veo 3.1 Preview in the Gemini API has been shut down" (October 22, 2026); migrate to **Gemini Omni Flash** (`gemini-omni-1.2-flash`, 3 to 15 second videos with native audio) or the GA Veo models on the Gemini Enterprise Agent Platform. — [ai.google.dev video](https://ai.google.dev/gemini-api/docs/video)
+- [FETCHED] Ideogram: saved characters work in the "Ideogram 3.0 Character" app; current general models are "Ideogram 4.6 or 4.5", which take reference images per run. — [Ideogram docs: Characters](https://docs.ideogram.ai/using-ideogram/features-and-tools/reference-features/character-reference)
+- [FETCHED] Kling's official guide documents the "Kling 3.0 Model Series" (VIDEO 3.0, IMAGE 3.0, Omni variants, Element Library 3.0). — [Kling 3.0 user guide](https://app.klingai.com/global/quickstart/klingai-video-3-model-user-guide)
+- [SEARCH-SUMMARY] Third-party sites advertise a "Kling 4.0"; I did not find it on the official guide I read, so treat as unverified. Seedream 5.0 Pro/Lite and "Sora 2 removed from the API on September 24, 2026" also remain search-summary only. — [Artlist help](https://help.artlist.io/hc/en-us/articles/37481273737757-Seedream-5-0-Pro), [kursvideoai.pl](https://kursvideoai.pl/en/blog/sora-vs-veo-vs-runway-vs-kling/)
 
 ### Inferences
-- A manual written now should name model *families* (Nano Banana, GPT Image, Midjourney, Seedream, FLUX) and put version numbers in a clearly dated table, because point versions changed several times during 2026.
-- Anything describing Midjourney `--cref`, Midjourney V7 `--oref`, gpt-image-1, Flux Kontext, Seedream 4 or Sora cameos should be marked "older generation / possibly outdated".
+- A manual written now should name model families and keep version numbers in one dated table; every vendor changed its flagship during 2026.
+- Mark as "older generation": Midjourney `--cref` and `--oref` (V6/V7 only), gpt-image-1 / 1.5 (shut down), FLUX.1 Kontext and FLUX.2, Nano Banana (2.5 Flash Image), Nano Banana 2, Veo 3.1 via the Gemini API, Seedream 4.x.
 
 ### Gaps
-- I could not open any vendor release page (Google, OpenAI, Midjourney, BFL, ByteDance), so exact current version names and dates are unconfirmed.
-- Whether Veo has moved past 3.1 by December 2026 is unknown; one search hit was titled "Veo 3.1 News ... November 2026", suggesting 3.1 is still current, but I did not read it.
+- ByteDance (Seedream) and OpenAI Sora status were not confirmed on vendor pages.
+- Whether Veo 3.1 remains available in the consumer Gemini app / Flow is not stated on the page I read; only the Gemini API preview shutdown is.
 
 ---
 
-## Q1. Best-practice pipeline for keeping a character identical across 50+ shots. What do professionals actually do?
+## Q1.## Q1. Best-practice pipeline for keeping a character identical across 50+ shots. What do professionals actually do?
 
 ### Takeaway
 The consistent pattern across sources is "separate identity from motion": lock each asset (character, wardrobe, location, look) as still reference images first, generate every shot's keyframe from those references in an image model, and only then animate with image-to-video. Evidence that any one method (sheet vs. LoRA vs. video-side references) wins over 50+ shots is weak; sources explicitly say long-form continuity still needs manual curation.
