@@ -318,6 +318,141 @@ EN: "Normal dialogue: <Subject1> says {original line}, voice: [confirmed descrip
 - [REPO-VERBATIM] Timing rules for spoken lines: Huobao uses 4.5 Chinese characters/second + 2 s acting margin (see 2.1). Toonflow: "台词字数÷已采用语速向上取整 + 需要的标点停顿（每处约 0.3～0.5 秒）+ 首尾安全余量合计约 1 秒" (line length ÷ adopted speech rate, rounded up, + punctuation pauses of about 0.3–0.5 s each + about 1 s total head/tail safety margin) — [Toonflow shotCraft.md](https://github.com/HBAI-Ltd/Toonflow-app/blob/HEAD/packages/skills/v118workflow/references/knowledge/shotCraft.md). drama-skills notes MiniMax H3 in first-frame mode "常常隔一会儿才开口" (often waits a moment before speaking), so leave margin — [performance-action-timing.md](https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-video-prompts/references/performance-action-timing.md)
 - [REPO-VERBATIM] Voice bible: fixed timbre (register, texture, perceived age, habitual pace, accent) is recorded per character and kept separate from per-scene delivery; minor characters get one line, e.g. "`- 角色声线：中年男声偏沙哑，说话简短催促`" (character voice: middle-aged male, slightly hoarse, speaks briefly and urgently) — [drama-skills voice-direction.md](https://github.com/zenstory-ai/drama-skills/blob/HEAD/skills/short-drama-assets/references/voice-direction.md)
 
+#### 2.11 Second pass — tutorial prompts now copied from the pages themselves [PAGE READ]
+
+**(a) Novel → hooky short-drama storyboard table (Doubao)** — [tahou.com 王AI姨, 2026-05-19](https://www.tahou.com/article/206513002958128133). The page shows a Doubao output for a 2,000-character web-novel opening as evidence (8-row table).
+```
+你是一个资深的爆款短剧导演，擅长将冗长的网文小说改造成快节奏、高钩子的短剧脚本。
+我将为你提供一段小说原文，请你严格按照以下步骤执行：
+【核心提取】
+总结这段内容中最重要的3个冲突点，并确定本集结尾的“卡点”悬念。
+【分镜输出】
+将内容转化为5-8个镜头，输出格式要求为表格。
+【Output Format (表格形式)】
+镜号 | 景别 | 画面描述（包含人物动作、神态、环境细节） | 台词/独白 | 背景音/音效提示
+【Constraints】
+语言风格：台词要口语化，去掉书面语。
+节奏控制：平均每10秒一个画面切换，突出人物情绪特写。
+禁止废话：略过心理描写，全部转化为可拍摄的动作。
+[此处粘贴你的网文内容]
+```
+EN: "You are a veteran director of hit short dramas, skilled at turning long-winded web novels into fast-paced, hook-heavy short-drama scripts. I will give you a passage of the novel; follow these steps strictly: [Core extraction] Summarise the 3 most important conflict points in this content and decide the cliff-hanger for the end of this episode. [Storyboard output] Convert the content into 5–8 shots; output as a table. [Output format (table)] Shot no. | Shot size | Picture description (character action, expression, environment detail) | Line/monologue | Background sound/SFX cue. [Constraints] Language: lines must be colloquial, remove literary language. Pace: on average one picture change every 10 seconds, emphasise emotional close-ups. No filler: skip psychological description, convert everything into filmable action. [paste your web-novel text here]"
+
+**(b) Outline-first prompt (do not let the LLM write the script directly)** — [tahou.com 太阳花, 2026-03-26](https://www.tahou.com/article/201726421122526213)
+```
+你现在是一位操刀过无数爆款短剧的首席编剧。我将提供一个“模糊灵感”，请你将其扩展为符合商业短剧逻辑的大纲，请注意，现在不要直接写剧本的对话和具体动作。
+先输出以下内容，并在末尾向我提出3-6个需要确认的核心问题。等我回答后，我们再进行下一轮修改。
+【模糊灵感】
+例如：女主真千金被渣男和假千金抽骨弃尸雪地，意外觉醒九尾天狐血脉，开启手撕渣男贱女并与顶级大佬联手的复仇之路。
+【输出清单（严格按此结构）】
+题材定位：类型组合 + 整体基调（如：现代高武/女频虐渣爽剧）
+吸睛卖点：用一句话总结观众为什么非看不可。
+故事脉络：150-250字，清晰阐述起因、经过、高潮、结果。
+核心设定：3-5条关于世界观和力量体系的硬规则。
+关键人物卡：3-5人（每人100字左右），必须包含：外在目标、隐藏弱点、与主角的核心冲突。
+分集大纲：简述前3集的剧情走向。
+【互动确认】需要我决策的提问：针对关键剧情点（如反派的背景强度、金手指的副作用、神秘男主的身份尺度等）向我提问。
+【禁忌规则】
+设定必须逻辑自洽，拒绝不知所云的生僻词堆砌。
+绝对不要写成长篇小说式的宏大背景史。
+提供选项供我选择，而不是替我拍板。
+输出完上述内容后立即停止，等待我的回复！
+```
+EN: "You are now a chief screenwriter who has written countless hit short dramas. I will give a 'vague idea'; expand it into an outline that fits commercial short-drama logic. Note: do not write script dialogue or specific actions yet. First output the following and at the end ask me 3–6 core questions that need confirmation. After I answer we do the next revision round. [Vague idea] e.g.: the heroine, the true heiress, has her bone extracted and is dumped in the snow by her scumbag fiancé and the fake heiress, accidentally awakens nine-tailed fox bloodline, and begins a revenge path tearing them apart and allying with a top power figure. [Output list (strictly this structure)] Positioning: genre mix + overall tone (e.g. modern high-martial / female-audience revenge 'cool' drama). Hook: one sentence on why the audience must watch. Story line: 150–250 characters covering cause, development, climax, outcome. Core setting: 3–5 hard rules of the world and power system. Key character cards: 3–5 people (about 100 characters each), must include external goal, hidden weakness, core conflict with the lead. Episode outline: plot direction of the first 3 episodes. [Interactive confirmation] Questions for my decision: ask about key plot points (strength of the villain's background, side-effects of the cheat ability, how much of the mysterious male lead's identity to reveal, etc.). [Taboos] The setting must be logically self-consistent; no piles of obscure words. Absolutely do not write a novel-style grand history. Offer options for me to choose instead of deciding for me. Stop immediately after outputting the above and wait for my reply!"
+
+**(c) Storyboard-table refinement prompt (second pass over a first-draft table)** — same page, [tahou.com 太阳花, 2026-03-26](https://www.tahou.com/article/201726421122526213)
+```
+角色：资深电影分镜导演与顶级剪辑师
+任务：请基于以下好莱坞影视级规则，对上一版的初版分镜表格进行深度重构与优化，大幅提升视觉张力与连贯性。
+【优化核心法则（请严格执行）】
+因果与动作链：镜头的组接必须有内在逻辑。比如A镜假千金挥下巴掌 -> B镜苏晚偏头躲过，耳环碎裂。干掉所有对叙事无用的空镜头。
+景别呼吸感：
+常规遵循“远景交代环境 → 全景看清动作 → 中近景看表情 → 特写抓细节”的递进。
+特例（跳切）：在展现“极度震惊”或“力量觉醒”瞬间，强制使用两极镜头组合。例如，巨大的九尾虚影大全景 瞬间切到假千金瞳孔缩小的极度特写。
+台词碎片化切割（重中之重）：我们的单条视频分镜通常只有4-8秒。如果某个人物的一句台词超过40个字，请务必将其拆分到2-3个连续的分镜中表现，可以切换不同景别或反打倾听者反应。
+视觉连贯与匹配：
+动势衔接：前一镜主角挥袖向右，下一镜挨打者必须向右飞出，保持动势一致。
+视线引导：角色看向画外时，下一个镜头必须紧接他眼睛看到的画面（主观视点）。
+遵守30度法则：当连续两个分镜拍摄同一个人物的相同景别时，必须要求机位角度改变30度以上（例如正脸切为侧脸），避免画面“跳帧”式的违和感。
+情绪节奏把控：
+高潮打斗/觉醒时刻：单镜时长压短（1.5-2秒），大量使用特写和快速推拉镜头。
+悬念/装逼时刻：延长单镜时长，使用缓慢的推镜头或固定镜头。
+请输出 Markdown 分镜表格，并在表格尾部附上 3-5 条你的“导演阐述”。
+```
+EN: "Role: senior film storyboard director and top editor. Task: based on the following Hollywood-grade rules, deeply restructure and optimise the previous first-draft storyboard table, greatly raising visual tension and continuity. [Core optimisation rules (execute strictly)] Causality and action chain: shot joins must have inner logic, e.g. shot A the fake heiress swings a slap → shot B Su Wan tilts her head to dodge, earring shatters. Kill every empty shot that does nothing for the narrative. Shot-size breathing: normally progress 'wide to set the environment → full to read the action → medium/close for expression → close-up for detail'. Exception (jump cut): at moments of 'extreme shock' or 'power awakening', force a two-extremes combination, e.g. an extreme wide of the huge nine-tail phantom cutting instantly to an extreme close-up of the fake heiress's shrinking pupils. Fragment the dialogue (most important): our single video shots are usually only 4–8 seconds. If one character's line exceeds 40 characters, split it across 2–3 consecutive shots, switching shot sizes or cutting to the listener's reaction. Visual continuity and matching: momentum match — if the lead sweeps a sleeve to the right, the person hit must fly out to the right in the next shot. Eyeline — when a character looks off-screen the next shot must show what they see (POV). 30-degree rule — when two consecutive shots show the same person at the same shot size, the camera angle must change by more than 30 degrees (e.g. front to profile) to avoid a 'frame-jump' feel. Emotional rhythm: climactic fight / awakening — shorten single shots (1.5–2 s), use many close-ups and fast push/pull moves. Suspense / show-off moments — lengthen single shots, use slow push-ins or locked shots. Output a Markdown storyboard table and append 3–5 'director's notes'."
+Human pass recommended by the same page ("脑内拉片"): an AI row such as "苏晚冷笑，走上前一巴掌扇飞假千金，转身离开。（预估时长5秒）" (Su Wan sneers, steps up, slaps the fake heiress flying, turns and leaves — est. 5 s) is split by hand into "镜头A（3秒）：苏晚嘴角上扬的特写（冷笑）。镜头B（2秒）：手臂挥舞的动势残影（动作）。镜头C（3秒）：假千金脸部变形飞出画面的慢动作（受击效果）。镜头D（3秒）：苏晚飘扬的裙摆背影（转身）。" (A 3 s: close-up of the corner of her mouth rising; B 2 s: motion-blur trail of the swinging arm; C 3 s: slow motion of the fake heiress's distorted face flying out of frame; D 3 s: back view with her skirt billowing.)
+
+**(d) Simple director prompt with shot cap (Doubao)** — [tahou.com 阿司匹林, 2026-09-16](https://www.tahou.com/article/217469097383273477)
+```
+假设你是一个顶尖的新海诚风格动画导演，拥有多年的动画电影创作经验，擅长唯美风景与细腻情感表达。 请创作一个以【雨后探索废弃神社】为背景的【夏日清新治愈】短片脚本。
+要求： 一共设计15个镜头，每个镜头不超过4秒。
+必须包含：镜头序号、时长、画面描述（包含视觉细节和镜头运动）、台词/旁白。 请以Markdown表格的形式输出。
+```
+EN: "Suppose you are a top Makoto Shinkai-style animation director with many years of animated-film experience, skilled at beautiful landscapes and delicate emotion. Create a [summer, fresh, healing] short-film script set in [exploring an abandoned shrine after rain]. Requirements: design 15 shots in total, each no longer than 4 seconds. Must include: shot number, duration, picture description (visual detail and camera movement), line/narration. Output as a Markdown table." The page's question formula: 角色设定 (role label) + 需求描述 (need) + 格式要求 (format).
+
+**(e) Minimal Doubao script + reverse-extraction pair** — [dbyun.net 奇链, 2026-09-23](https://www.dbyun.net/tutorial/10005) (confirms the two fragments in 2.4; source is this page, crediting a WeChat public-account tutorial)
+```
+你是一名[资深编剧/动漫导演]；请创作一个关于[具体题材内容]的剧本；时长控制在[XX秒]左右。
+```
+EN: "You are a [senior screenwriter / anime director]; please create a script about [specific subject]; keep the duration around [XX seconds]."
+```
+请提取上述分镜中的人物和场景，并给出能用于即梦AI生成的中文提示词。
+```
+EN: "Please extract the characters and scenes from the storyboard above and give Chinese prompts that can be used for Jimeng AI generation."
+Follow-up if the output is only a synopsis: "请改写成分镜脚本，每个镜头标注时长" (rewrite as a storyboard script, mark each shot's duration). Example output format from the page: "【0:00–0:15 | 入境·韵】画面：晨雾漫过青瓦古镇，老松垂枝，石案上铺着素白长卷，青衫博士静立案前，提笔蘸墨。" ([0:00–0:15 | Entering · Charm] Picture: morning mist drifts over a grey-tiled old town, an old pine droops its branches, a plain white scroll lies on a stone table, a scholar in a blue robe stands quietly before it, lifting the brush to dip ink.)
+Image formula: "人物 + 动作 + 场景 + 风格 + 构图" (character + action + scene + style + composition), with the style slot always the same prefix, e.g. "国风暗黑奇幻风格，超写实电影级质感。" (Chinese-style dark fantasy, hyper-realistic cinematic texture.) Image-to-video formula: "主体 + 运动 + 场景 + 镜头语言" (subject + motion + scene + camera language), and state the time: "是 5 秒完成挥剑，还是 10 秒完成回眸？" (is the sword swing completed in 5 seconds, or the look-back in 10?). Concrete beats adjectives: instead of "美轮美奂令人惊叹的华丽古代宫殿" write "唐代宫殿，对称构图，金色暖光" (Tang-dynasty palace, symmetrical composition, warm golden light).
+
+**(f) Character base image and three-view** — [tahou.com 阿司匹林, 2026-09-16](https://www.tahou.com/article/217469097383273477)
+```
+【风格要求】新海诚2D动画电影风格，日系清新治愈。
+【人物基础特征】8岁小男孩，活泼好动，体型偏瘦。
+【头部细节】黑色短发，刘海微乱，大眼睛，眼神有神采。
+【身体与穿搭】轻便探险夹克，结实徒步靴，小背包，双臂自然下垂。
+【技术与环境限制】纯白色背景；全局柔和漫反射光，无死黑阴影。全身立绘，从头到脚完整呈现入镜。人物正视前方，面无表情。头顶和脚底保留适当留白
+```
+EN: "[Style] Makoto Shinkai 2D animated-film style, Japanese fresh and healing. [Basic traits] 8-year-old boy, lively, slim build. [Head detail] short black hair, slightly messy fringe, big eyes with a bright gaze. [Body and outfit] light explorer jacket, sturdy hiking boots, small backpack, arms hanging naturally. [Technical and environment limits] pure white background; soft global diffuse light, no crushed-black shadows. Full-body standing illustration, head to toe fully in frame. Character looks straight ahead, expressionless. Leave suitable margin above the head and below the feet."
+```
+参考我提供的图片，生成三视图（正面、侧面、背面），全身，可爱充满活力的年轻小男孩，活泼的短发，富有神采的大眼睛，轻便探险夹克，结实的徒步靴，小背包，双臂自然下垂，动漫风格，线条干净利落，白底，细节丰富，设计统一。纯白色背景，全局柔和漫反射光，无死黑阴影
+```
+EN: "Referring to the image I provide, generate a three-view (front, side, back), full body, cute energetic young boy, lively short hair, bright big eyes, light explorer jacket, sturdy hiking boots, small backpack, arms hanging naturally, anime style, clean crisp lines, white background, rich detail, unified design. Pure white background, soft global diffuse light, no crushed-black shadows."
+Rules on the page: character card on pure white, 9:16; scene plates must contain no people ("提示词里要加上无人物、空镜头" = add "no people, empty shot"), 16:9; file naming "主角-小男孩.png", "场景1-神社.png".
+
+**(g) 定妆照 (locked look) prompt, early 2026** — [fly63, 2026-04-22](https://web.fly63.com/article/detial/13674) (same tutorial as [Sohu 2026-03-03](https://m.sohu.com/a/992217916_121124358))
+```
+都市治愈系漫剧风格，少女主角，黑色中长发齐刘海，暖棕眼眸，
+米白毛衣+浅蓝牛仔裤，窗边暖光，侧脸温柔，线条干净柔和，
+色彩治愈，高清，16:9，consistent character，细节完整
+```
+EN: "Urban healing comic-drama style, young female lead, black medium-long hair with straight fringe, warm brown eyes, off-white sweater + light-blue jeans, warm light by the window, gentle profile, clean soft lines, healing colours, HD, 16:9, consistent character, complete detail."
+Per-shot image prompts start with the fixed phrase, e.g. "同一位主角，坐在原木书桌前，双手放在桌上，抬头看向镜头微笑，暖光室内，窗边夕阳，治愈氛围，近景，镜头轻微推近" (The same protagonist, sitting at a natural-wood desk, both hands on the desk, looks up at the camera and smiles, warm-lit interior, sunset by the window, healing mood, close shot, camera pushes in slightly) and "同一位主角，右手拿起白色陶瓷杯，轻触嘴唇喝热饮，动作自然柔和，暖光，侧景，镜头缓慢平移" (The same protagonist, right hand lifts a white ceramic cup, touches lips and sips a hot drink, natural soft movement, warm light, side view, camera pans slowly). Settings quoted: motion strength "适中" (medium), 15 s per segment, style strength 80–90.
+
+**(h) Jimeng multi-beat video prompt (structured blocks + timeline + negative)** — [tahou.com 阿司匹林, 2026-09-16](https://www.tahou.com/article/217469097383273477)
+```
+类型：快节奏、令人振奋的动画电影，新海诚风格
+场景：雨后废弃神社，巨大朱红色鸟居和木制回廊，部分浸没在清澈海水中，绿苔、藤蔓、发光植物。
+风格与视觉效果：
+画质：顶级电影级动画质感，背景细节惊艳，色彩鲜艳生动。
+光影：充满情感的夏日阳光，体积光束，绚丽镜头光晕。
+镜头与构图：高速镜头运动，动态运动模糊，快速追踪与静态固定结合。
+动画/物理效果：极强速度感，激起水花，随风飘动的头发与衣物。
+一致性：严格保持角色、光影和环境视觉一致性。
+音频与音效：
+快节奏振奋配乐；水花飞溅、木板上奔跑脚步声、呼啸风声、狗狗喘息声，无人声对话。
+角色：翔太（小男孩），多多（柴犬）。
+时间轴与动作：
+0–7秒：后方追踪镜头，翔太和多多在浅水中全速奔跑，冲向巨大鸟居。
+7–14秒：静态低角度镜头，二者高速掠过镜头，运动模糊。
+14–22秒：360度高速环绕追踪，跃过盘根错节的树根。
+22–30秒：无人机式后拉镜头，抵达鸟居脚下急停，眺望地平线。 负面提示词：无对话、无文字、无字幕、无UI；无黑暗恐怖元素；无视觉不连贯、无画面闪烁、无角色畸变
+```
+EN: "Type: fast-paced, uplifting animated film, Makoto Shinkai style. Scene: abandoned shrine after rain, huge vermilion torii and wooden corridors partly submerged in clear seawater, green moss, vines, glowing plants. Style and visuals: Quality — top cinematic animation texture, stunning background detail, vivid colour. Light — emotional summer sunlight, volumetric beams, gorgeous lens flare. Camera and composition — high-speed camera movement, dynamic motion blur, fast tracking combined with static locked shots. Animation/physics — strong sense of speed, splashing water, hair and clothes blowing in the wind. Consistency — strictly keep character, lighting and environment visually consistent. Audio and SFX: fast uplifting score; splashing water, running footsteps on wooden boards, whistling wind, dog panting, no spoken dialogue. Characters: Shota (little boy), Duoduo (Shiba Inu). Timeline and action: 0–7 s: rear tracking shot, Shota and Duoduo run at full speed through shallow water toward the giant torii. 7–14 s: static low-angle shot, the two sweep past the camera at speed, motion blur. 14–22 s: 360-degree high-speed orbiting track, leaping over tangled tree roots. 22–30 s: drone-style pull-back, sudden stop at the foot of the torii, gazing at the horizon. Negative prompt: no dialogue, no text, no subtitles, no UI; no dark horror elements; no visual discontinuity, no flicker, no character deformation." (The page says to split into 5–10 s videos in practice; a 30 s timeline implies a 30 s-capable model, consistent with the Seedance 2.5 era.)
+
+**(i) Seven-layer image formula and first/last-frame formula** — [cnblogs, 2026-10-03, flagged advertorial](https://www.cnblogs.com/GEO-AI-20260729/p/23192166)
+"公式：画质词 + 媒介 / 风格 + 角色固定描述 + 当前动作 / 表情 + 场景 / 背景 + 构图 / 镜头 + 光影 / 色彩，外加负面提示词。" EN: "Formula: quality words + medium/style + fixed character description + current action/expression + scene/background + composition/camera + light/colour, plus a negative prompt." Three disciplines: quality words first (e.g. "8K，高清，细腻笔触"); medium/style words identical for the whole series ("『日系动漫风、赛璐璐』或『国漫3D渲染』，选一个写死" = pick one and hard-code it); "变量与常量分离" (separate variables from constants). First/last frame: "首帧图 + 尾帧图 + 提示词『补全中间过程』" (first frame + last frame + prompt 'fill in the middle'), with uses: bullet time ("模拟子弹时间，镜头环绕"), AI transition (previous tail frame + next first frame), loop (first = last).
+
+**(j) Early-2026 generic Seedance 2.0 formula and templates** — [samool.com, 2026-02-15](https://samool.com/52479.html) (**older**; personal blog; its advice to avoid fights and multi-person interaction is contradicted by later practice)
+"主体+动作+场景+光影+镜头语言+风格+画质+约束" (subject + action + scene + light + camera language + style + quality + constraints; the page has a typo "场最"). Image-to-video template: "基于参考图保持人物样貌与服装一致，动作缓慢抬手转身，自然流畅，不僵硬不变形，稳定运镜，高清细节，电影质感" (Based on the reference image keep the character's appearance and clothing consistent; slowly raises a hand and turns, natural and fluid, not stiff, not deformed, stable camera, HD detail, cinematic texture). Stability constraint line: "角色面部稳定不变形，人体结构正常，动作自然流畅" (character face stable without deformation, normal anatomy, natural fluid motion).
+
 ### Inferences
 - Two competing ways to time a multi-shot Seedance prompt coexist: explicit second ranges ("0-3秒：…", used by Huobao and the MapleShaw skill) and plain shot numbers ("镜头1：…", insisted on by drama-skills and Toonflow because 2.0 "does not recognise exact timecodes"). Seedance 2.5 officially adds bracketed time ranges `[0:00–0:03]`. For a manual: use shot numbers on 2.0, time ranges on 2.5, and expect drift either way.
 - All three production tools deliberately keep style words OUT of asset prompts and inject one project-level style string, and they keep appearance words OUT of video prompts once a reference image carries them. This is the opposite of the "repeat the full character description in every prompt" habit of 2025-era tutorials (still visible in the snippet-level seven-layer formula).
